@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JLPT N1 Battle Arena - Đấu Trường Từ Vựng Tiếng Nhật N1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (XLSX) để đọc và xuất file Excel ngân hàng câu hỏi -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP & Cinzel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                        jp: ['Noto Sans JP', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                            950: '#450a0a',
+                        },
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        },
+                        obsidian: {
+                            800: '#1c1917',
+                            900: '#12100e',
+                            950: '#0a0908',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'slash': 'slash 0.4s ease-out forwards',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        slash: {
+                            '0%': { transform: 'scale(0.5) rotate(-45deg)', opacity: '0' },
+                            '50%': { transform: 'scale(1.2) rotate(0deg)', opacity: '1' },
+                            '100%': { transform: 'scale(1.5) rotate(15deg)', opacity: '0' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Họa tiết sóng Seigaiha Nhật Bản */
+        .bg-seigaiha {
+            background-color: #0d0b0a;
+            background-image:
+                radial-gradient(circle at 100% 150%, #0d0b0a 24%, #1f1715 25%, #1f1715 28%, #0d0b0a 29%, #0d0b0a 36%, #1f1715 36%, #1f1715 40%, transparent 40%, transparent),
+                radial-gradient(circle at 0    150%, #0d0b0a 24%, #1f1715 25%, #1f1715 28%, #0d0b0a 29%, #0d0b0a 36%, #1f1715 36%, #1f1715 40%, transparent 40%, transparent),
+                radial-gradient(circle at 50%  100%, #1f1715 10%, #0d0b0a 11%, #0d0b0a 23%, #1f1715 24%, #1f1715 30%, #0d0b0a 31%, #0d0b0a 43%, #1f1715 44%, #1f1715 50%, #0d0b0a 51%, #0d0b0a 63%, #1f1715 64%, #1f1715 71%, transparent 71%, transparent),
+                radial-gradient(circle at 100% 50%, #1f1715 5%, #0d0b0a 6%, #0d0b0a 15%, #1f1715 16%, #1f1715 20%, #0d0b0a 21%, #0d0b0a 30%, #1f1715 31%, #1f1715 35%, #0d0b0a 36%, #0d0b0a 45%, #1f1715 46%, #1f1715 49%, transparent 50%, transparent),
+                radial-gradient(circle at 0    50%, #1f1715 5%, #0d0b0a 6%, #0d0b0a 15%, #1f1715 16%, #1f1715 20%, #0d0b0a 21%, #0d0b0a 30%, #1f1715 31%, #1f1715 35%, #0d0b0a 36%, #0d0b0a 45%, #1f1715 46%, #1f1715 49%, transparent 50%, transparent);
+            background-size: 60px 30px;
+        }
+
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.22), inset 0 0 12px rgba(234, 179, 8, 0.08);
+        }
+        .crimson-glow {
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.4);
+        }
+
+        .jlpt-underline, #q-prompt u {
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 5px;
+            text-decoration-color: #facc15;
+            font-weight: 800;
+            color: #fef08a;
+            padding: 0 2px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #12100e; }
+        ::-webkit-scrollbar-thumb { background: #7f1d1d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b91c1c; }
+
+        .sakura-petal {
+            position: fixed;
+            top: -10%;
+            background: linear-gradient(135deg, #fecdd3 0%, #fda4af 100%);
+            border-radius: 150% 0 150% 0;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 0.35; }
+            90% { opacity: 0.25; }
+            100% { transform: translateY(115vh) rotate(720deg) translateX(80px); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-seigaiha text-stone-100 font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-crimson-700 selection:text-white">
+
+    <!-- Cánh hoa anh đào rơi -->
+    <div id="sakura-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Hộp thông báo Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header -->
+    <header class="relative z-20 border-b border-amber-500/20 bg-obsidian-950/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-crimson-900 border border-gold-500/60 flex items-center justify-center shadow-lg crimson-glow">
+                    <span class="font-jp font-black text-xl text-gold-400">一</span>
+                </div>
+                <div>
+                    <h1 class="font-display font-black text-base sm:text-xl tracking-wider bg-gradient-to-r from-gold-300 via-amber-200 to-gold-500 bg-clip-text text-transparent">
+                        JLPT N1 ARENA
+                    </h1>
+                    <p class="text-[11px] text-stone-400 tracking-widest uppercase">Đấu Trường Từ Vựng 文字・語彙 N1</p>
+                </div>
+            </div>
+
+            <!-- Nút chức năng -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="connection-badge" onclick="app.openDiagModal()" title="Nhấn để kiểm tra chi tiết kết nối Firebase" class="cursor-pointer hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-900 border border-stone-700 hover:border-gold-400/50 text-xs text-stone-300 transition">
+                    <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span id="conn-text">Đang kết nối...</span>
+                </div>
+
+                <button onclick="app.openLeaderboard()" class="px-3 py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-gold-500/30 text-gold-400 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95">
+                    <span>🏆</span>
+                    <span class="hidden sm:inline">Bảng Xếp Hạng</span>
+                </button>
+
+                <button id="audio-toggle-btn" onclick="soundEngine.toggleMute()" title="Bật/Tắt Âm Thanh" class="p-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-200 transition active:scale-95">
+                    <span id="audio-icon" class="text-base">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- ========================================== -->
+        <!-- MÀN HÌNH 1: SẢNH CHÍNH (LOBBY)              -->
+        <!-- ========================================== -->
+        <section id="screen-lobby" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- Cột Trái: Hồ sơ Võ Sĩ & Quản lý Ngân Hàng Excel -->
+                <div class="lg:col-span-5 bg-obsidian-900/90 border border-gold-500/30 rounded-2xl p-5 sm:p-6 gold-glow flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-widest text-gold-400 flex items-center gap-1.5">
+                                <span>⛩️</span> Hồ Sơ Thí Sinh
+                            </span>
+                            <span id="player-uid-tag" class="text-[11px] font-mono text-stone-500 bg-stone-950 px-2 py-0.5 rounded border border-stone-800">ID: ...</span>
+                        </div>
+
+                        <!-- Avatar + Tên -->
+                        <div class="flex items-center gap-4 bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 mb-4">
+                            <div id="selected-avatar-display" class="w-16 h-16 rounded-2xl bg-gradient-to-b from-crimson-800 to-obsidian-950 border-2 border-gold-400 flex items-center justify-center text-3xl shadow-lg shrink-0">
+                                🥷
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <label class="block text-[11px] font-medium text-stone-400 mb-1">Tên Hiển Thị Trong Trận</label>
+                                <input id="player-name-input" type="text" maxlength="18" placeholder="Nhập tên của bạn..."
+                                    class="w-full px-3 py-2 rounded-xl bg-stone-900 border border-stone-700 focus:border-gold-400 focus:outline-none text-white font-bold text-sm transition"
+                                    onchange="app.saveProfile()">
+                                <p id="selected-title-display" class="mt-1 text-[11px] font-semibold text-gold-400">Bóng Đêm Shinobi</p>
+                            </div>
+                        </div>
+
+                        <!-- Lưới chọn Avatar -->
+                        <div class="mb-5">
+                            <div id="avatar-grid" class="grid grid-cols-8 gap-1.5">
+                                <!-- Render bằng JS -->
+                            </div>
+                        </div>
+
+                        <!-- KHỐI QUẢN LÝ NGÂN HÀNG CÂU HỎI EXCEL -->
+                        <div class="bg-stone-950/90 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                    <span>📊</span> Ngân Hàng Câu Hỏi JLPT N1
+                                </span>
+                                <span id="bank-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    Mặc định: 50 câu
+                                </span>
+                            </div>
+
+                            <p id="bank-source-desc" class="text-[11px] text-stone-400 leading-relaxed">
+                                Chuẩn 4 dạng đề thi từ vựng JLPT N1 (問題1〜4). Bạn có thể tải file Excel đề thi riêng lên bất cứ lúc nào.
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <label class="cursor-pointer py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                                    <span>📤</span> Nạp File Excel
+                                    <input type="file" id="lobby-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="excelManager.handleFileUpload(event)">
+                                </label>
+
+                                <button onclick="excelManager.downloadSampleExcel()" class="py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                                    <span>📥</span> Tải File Mẫu
+                                </button>
+                            </div>
+
+                            <div id="excel-reset-row" class="hidden flex items-center justify-between text-[11px] pt-1 border-t border-stone-800">
+                                <span id="excel-filename-label" class="text-gold-300 truncate max-w-[180px]">file.xlsx</span>
+                                <button onclick="excelManager.resetToDefaultBank()" class="text-crimson-400 hover:underline font-semibold">Dùng lại kho mặc định</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thống kê cá nhân -->
+                    <div class="pt-3 border-t border-stone-800 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-stone-950/80 p-2 rounded-xl border border-stone-800/80">
+                            <div id="stat-best-score" class="text-base font-extrabold text-gold-400">0</div>
+                            <div class="text-[10px] text-stone-400 uppercase">Điểm Cao Nhất</div>
+                        </div>
+                        <div class="bg-stone-950/80 p-2 rounded-xl border border-stone-800/80">
+                            <div id="stat-wins" class="text-base font-extrabold text-emerald-400">0</div>
+                            <div class="text-[10px] text-stone-400 uppercase">Trận Thắng</div>
+                        </div>
+                        <div class="bg-stone-950/80 p-2 rounded-xl border border-stone-800/80">
+                            <div id="stat-rank" class="text-base font-extrabold text-crimson-400">Tân Binh</div>
+                            <div class="text-[10px] text-stone-400 uppercase">Danh Hiệu</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột Phải: Luật Chơi & Chọn Chế Độ Chiến Đấu -->
+                <div class="lg:col-span-7 flex flex-col gap-4 justify-between">
+
+                    <!-- Banner Luật Thi Đối Kháng -->
+                    <div class="bg-gradient-to-r from-crimson-950 via-obsidian-900 to-obsidian-900 border border-crimson-600/40 rounded-2xl p-5 relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 text-7xl opacity-10 font-jp font-black select-none">文字語彙</div>
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-crimson-600/30 border border-crimson-500/50 text-crimson-300 text-xs font-bold">
+                                CHUẨN ĐỀ THI JLPT N1 (問題1〜4)
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold">
+                                LUẬT CƯỚP LƯỢT (STEAL)
+                            </span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1.5">Đấu Trí Từ Vựng N1 — Giành Quyền Trả Lời</h2>
+                        <ul class="text-xs text-stone-300 space-y-1">
+                            <li>• <strong class="text-gold-300">Cả 2 đội đều được chọn cùng lúc</strong> — đội nào chọn <strong class="text-emerald-400">ĐÚNG trước được +1 điểm</strong> và sang câu mới ngay!</li>
+                            <li>• Nếu 1 đội chọn <strong class="text-crimson-400">SAI</strong>, đội đó bị khóa lượt ở câu này nhưng <strong class="text-amber-300">đội còn lại vẫn có cơ hội</strong> trả lời đúng để ghi điểm.</li>
+                            <li>• Nếu <strong class="text-amber-300">cả 2 đội đều sai</strong> hoặc <strong class="text-amber-300">hết giờ</strong>, hệ thống tự động chuyển sang câu tiếp theo.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Chế độ 1: Đấu Online 2 Người (Multiplayer) -->
+                    <div class="bg-obsidian-900/90 border border-stone-800 hover:border-crimson-500/50 rounded-2xl p-5 transition space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">⚔️</span>
+                                <div>
+                                    <h3 class="font-bold text-base sm:text-lg text-white">Đấu Online Đối Kháng (2 Người)</h3>
+                                    <p class="text-xs text-stone-400">Chủ phòng tùy chỉnh thời gian, số câu hỏi & bộ đề Excel trước khi thi</p>
+                                </div>
+                            </div>
+                            <span id="online-mode-pill" onclick="app.openDiagModal()" class="cursor-pointer text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">Kiểm tra kết nối</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="multiplayer.createRoom()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 text-white font-bold text-sm shadow-lg crimson-glow flex items-center justify-center gap-2 transition active:scale-95">
+                                <span>🏯</span> Tạo Phòng Thi Đấu
+                            </button>
+
+                            <button onclick="multiplayer.quickMatch()" class="w-full py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-gold-500/40 text-gold-300 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                                <span>⚡</span> Ghép Trận Nhanh
+                            </button>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input id="join-room-code" type="text" maxlength="6" placeholder="Nhập mã phòng 6 ký tự (VD: N1PRO9)"
+                                class="flex-1 px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-700 focus:border-gold-400 focus:outline-none text-white font-mono uppercase tracking-widest text-sm">
+                            <button onclick="multiplayer.joinRoomByCode()" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-sm transition active:scale-95">
+                                Vào Phòng
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chế độ 2: Đấu Thử Với AI Sensei -->
+                    <div class="bg-obsidian-900/90 border border-stone-800 hover:border-gold-500/50 rounded-2xl p-5 transition space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">🤖</span>
+                                <div>
+                                    <h3 class="font-bold text-base sm:text-lg text-white">Đấu Thử Với AI Sensei</h3>
+                                    <p class="text-xs text-stone-400">Luyện tập theo đúng luật cướp lượt & dùng bộ đề Excel đang chọn</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-950/80 p-3 rounded-xl border border-stone-800">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="ai-duration-input" class="text-[11px] text-stone-400">Thời gian mỗi câu (giây)</label>
+                                    <span class="text-[10px] text-stone-500">5–300s</span>
+                                </div>
+                                <input id="ai-duration-input" type="number" min="5" max="300" step="1" value="15"
+                                    onchange="app.normalizeDurationInput(this)"
+                                    class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-700 focus:border-gold-400 text-xs font-bold text-gold-300 focus:outline-none">
+                                <div class="flex flex-wrap gap-1 mt-1.5">
+                                    <button type="button" onclick="app.setDurationValue('ai-duration-input', 10)" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300">10s</button>
+                                    <button type="button" onclick="app.setDurationValue('ai-duration-input', 15)" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300">15s</button>
+                                    <button type="button" onclick="app.setDurationValue('ai-duration-input', 20)" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300">20s</button>
+                                    <button type="button" onclick="app.setDurationValue('ai-duration-input', 30)" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300">30s</button>
+                                    <button type="button" onclick="app.setDurationValue('ai-duration-input', 45)" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300">45s</button>
+                                    <button type="button" onclick="app.setDurationValue('ai-duration-input', 60)" class="px-1.5 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[10px] font-semibold text-stone-300">60s</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="ai-qcount-input" class="block text-[11px] text-stone-400 mb-1">Số lượng câu hỏi</label>
+                                <input id="ai-qcount-input" type="number" min="1" max="50" value="10"
+                                    class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-700 focus:border-emerald-400 text-xs font-bold text-emerald-300 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="app.startAiBattle('genin')" class="p-3 rounded-xl bg-stone-950 hover:bg-stone-800 border border-stone-700 hover:border-emerald-400 text-left transition active:scale-95">
+                                <div class="text-xs font-bold text-emerald-400">Hạ Nhẫn (Dễ)</div>
+                                <div class="text-[11px] text-stone-400 mt-0.5">Phản xạ chậm • 55%</div>
+                            </button>
+                            <button onclick="app.startAiBattle('jonin')" class="p-3 rounded-xl bg-stone-950 hover:bg-stone-800 border border-stone-700 hover:border-gold-400 text-left transition active:scale-95">
+                                <div class="text-xs font-bold text-gold-400">Thượng Nhẫn (Vừa)</div>
+                                <div class="text-[11px] text-stone-400 mt-0.5">Cân bằng • 75%</div>
+                            </button>
+                            <button onclick="app.startAiBattle('kage')" class="p-3 rounded-xl bg-stone-950 hover:bg-stone-800 border border-stone-700 hover:border-crimson-500 text-left transition active:scale-95">
+                                <div class="text-xs font-bold text-crimson-400">Kiếm Thánh (Khó)</div>
+                                <div class="text-[11px] text-stone-400 mt-0.5">Siêu tốc • 92%</div>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MÀN HÌNH 2: PHÒNG CHỜ & CÀI ĐẶT CHỦ PHÒNG   -->
+        <!-- ========================================== -->
+        <section id="screen-waiting" class="hidden max-w-2xl mx-auto w-full">
+            <div class="bg-obsidian-900/95 border border-gold-500/40 rounded-3xl p-6 sm:p-8 gold-glow space-y-6">
+
+                <!-- Tiêu đề & Mã phòng -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-stone-800">
+                    <div class="text-center sm:text-left">
+                        <span id="room-role-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold mb-1">
+                            👑 BẠN LÀ CHỦ PHÒNG
+                        </span>
+                        <h2 id="waiting-title" class="text-xl sm:text-2xl font-extrabold text-white">Phòng Thi Đấu JLPT N1</h2>
+                    </div>
+
+                    <div class="bg-stone-950 border border-gold-500/50 rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                        <div>
+                            <div class="text-[10px] text-stone-400 uppercase tracking-wider">Mã Phòng</div>
+                            <div id="display-room-code" class="font-mono text-2xl font-black tracking-[0.2em] text-gold-400">------</div>
+                        </div>
+                        <button onclick="app.copyRoomCode()" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-white border border-stone-600 transition active:scale-95">
+                            📋 Chép
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khu vực Cài Đặt Trận Đấu -->
+                <div class="bg-stone-950/90 border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-gold-400 flex items-center gap-2">
+                            <span>⚙️</span> Thiết Lập Đề Thi & Thời Gian
+                        </h3>
+                        <span id="host-settings-hint" class="text-[11px] text-stone-400">Chỉ chủ phòng được thay đổi</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="room-duration-input" class="block text-xs text-stone-400 mb-1.5">⏱️ Thời gian mỗi câu (giây: 5–300)</label>
+                            <input id="room-duration-input" type="number" min="5" max="300" step="1" value="15"
+                                onchange="multiplayer.onRoomDurationChange()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-sm font-bold text-gold-300 focus:border-gold-400 focus:outline-none disabled:opacity-60">
+                            <div id="room-duration-presets" class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="multiplayer.setRoomDuration(10)" class="room-dur-preset px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-bold text-stone-300 disabled:opacity-50">10s</button>
+                                <button type="button" onclick="multiplayer.setRoomDuration(15)" class="room-dur-preset px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-bold text-stone-300 disabled:opacity-50">15s</button>
+                                <button type="button" onclick="multiplayer.setRoomDuration(20)" class="room-dur-preset px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-bold text-stone-300 disabled:opacity-50">20s</button>
+                                <button type="button" onclick="multiplayer.setRoomDuration(30)" class="room-dur-preset px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-bold text-stone-300 disabled:opacity-50">30s</button>
+                                <button type="button" onclick="multiplayer.setRoomDuration(45)" class="room-dur-preset px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-bold text-stone-300 disabled:opacity-50">45s</button>
+                                <button type="button" onclick="multiplayer.setRoomDuration(60)" class="room-dur-preset px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-bold text-stone-300 disabled:opacity-50">60s</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="room-qcount-input" class="block text-xs text-stone-400 mb-1.5">
+                                📝 Số lượng câu hỏi thi (<span id="room-max-q-label">Tối đa 50 câu</span>)
+                            </label>
+                            <input id="room-qcount-input" type="number" min="1" max="50" value="10" onchange="multiplayer.updateRoomSettings()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-sm font-bold text-emerald-300 focus:border-gold-400 focus:outline-none disabled:opacity-60">
+                        </div>
+                    </div>
+
+                    <div id="room-excel-box" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-800 text-xs">
+                        <span id="room-bank-summary" class="text-emerald-300 font-semibold">📊 Bộ đề: Mặc định (50 câu)</span>
+                        <label id="room-excel-upload-label" class="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold transition">
+                            📤 Đổi File Excel Phòng
+                            <input type="file" id="room-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="excelManager.handleFileUpload(event, true)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2 Người chơi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                    <div id="slot-p1" class="bg-stone-950/90 border-2 border-gold-400/60 rounded-2xl p-4 flex items-center gap-3">
+                        <div id="p1-avatar" class="w-14 h-14 rounded-2xl bg-crimson-900/60 border border-gold-400 flex items-center justify-center text-2xl">🥷</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[10px] uppercase tracking-wider text-gold-400 font-bold">Đội 1 • Chủ Phòng</div>
+                            <div id="p1-name" class="font-bold text-white truncate">Đang tải...</div>
+                            <div id="p1-status" class="text-xs text-emerald-400 font-semibold">Sẵn sàng</div>
+                        </div>
+                    </div>
+
+                    <div id="slot-p2" class="bg-stone-950/90 border-2 border-dashed border-stone-700 rounded-2xl p-4 flex items-center gap-3">
+                        <div id="p2-avatar" class="w-14 h-14 rounded-2xl bg-stone-900 border border-stone-700 flex items-center justify-center text-2xl animate-pulse">⏳</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">Đội 2 • Đối Thủ</div>
+                            <div id="p2-name" class="font-bold text-stone-400 truncate">Đang chờ đối thủ...</div>
+                            <div id="p2-status" class="text-xs text-amber-400">Chưa vào phòng</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút điều khiển phòng -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="multiplayer.leaveRoom()" class="px-5 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-sm transition">
+                        ← Rời Phòng
+                    </button>
+                    <button id="btn-start-match" onclick="multiplayer.startMatch()" disabled
+                        class="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-crimson-600 to-gold-500 disabled:from-stone-700 disabled:to-stone-700 disabled:text-stone-400 text-obsidian-950 font-black text-sm sm:text-base shadow-lg transition active:scale-95">
+                        ⚔️ BẮT ĐẦU TRẬN ĐẤU
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MÀN HÌNH 3: ĐẤU TRƯỜNG THI ĐẤU (BATTLE)      -->
+        <!-- ========================================== -->
+        <section id="screen-battle" class="hidden max-w-4xl mx-auto w-full space-y-4">
+
+            <!-- Bảng điểm & Lượt chơi -->
+            <div class="bg-obsidian-900/95 border border-gold-500/30 rounded-2xl p-3.5 sm:p-4 grid grid-cols-3 items-center gap-2">
+                <!-- Đội 1 -->
+                <div id="hud-p1" class="flex items-center gap-2.5 p-2 rounded-xl border-2 border-gold-400 bg-gold-500/10 transition">
+                    <div id="hud-p1-avatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-stone-900 border border-gold-400 flex items-center justify-center text-xl sm:text-2xl shrink-0">🥷</div>
+                    <div class="min-w-0 flex-1">
+                        <div id="hud-p1-name" class="text-xs sm:text-sm font-bold text-white truncate">Người chơi 1</div>
+                        <div class="text-[10px] font-bold text-gold-300 uppercase">Đội 1</div>
+                    </div>
+                    <div id="hud-p1-score" class="text-xl sm:text-2xl font-black text-gold-400 px-2">0</div>
+                </div>
+
+                <!-- Trung tâm: Câu số & Đồng hồ -->
+                <div class="text-center flex flex-col items-center justify-center">
+                    <div id="battle-q-progress" class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Câu 1 / 10</div>
+                    <div id="battle-timer" class="font-mono text-2xl sm:text-3xl font-black text-emerald-400">15s</div>
+                    <div id="battle-turn-badge" class="mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gold-500/20 text-gold-300 border border-gold-500/40">
+                        ⚡ Cả 2 Đội Tranh Tài
+                    </div>
+                </div>
+
+                <!-- Đội 2 -->
+                <div id="hud-p2" class="flex items-center justify-end gap-2.5 p-2 rounded-xl border-2 border-transparent bg-stone-950/60 transition">
+                    <div id="hud-p2-score" class="text-xl sm:text-2xl font-black text-crimson-400 px-2">0</div>
+                    <div class="min-w-0 flex-1 text-right">
+                        <div id="hud-p2-name" class="text-xs sm:text-sm font-bold text-white truncate">Người chơi 2</div>
+                        <div class="text-[10px] font-bold text-crimson-300 uppercase">Đội 2</div>
+                    </div>
+                    <div id="hud-p2-avatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-stone-900 border border-crimson-500/50 flex items-center justify-center text-xl sm:text-2xl shrink-0">🤖</div>
+                </div>
+            </div>
+
+            <!-- Thanh thời gian -->
+            <div class="w-full h-2 bg-stone-900 rounded-full overflow-hidden border border-stone-800">
+                <div id="battle-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-gold-400 to-crimson-500 transition-all duration-300" style="width: 100%"></div>
+            </div>
+
+            <!-- Thẻ câu hỏi -->
+            <div id="question-card" class="bg-obsidian-900/95 border border-stone-800 rounded-3xl p-5 sm:p-7 space-y-5 relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="q-mondai-badge" class="px-3 py-1 rounded-full bg-crimson-900/60 border border-crimson-500/40 text-crimson-200 text-xs font-bold">
+                        問題1 • 漢字読み
+                    </span>
+                    <span id="q-steal-banner" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-extrabold animate-pulse">
+                        ⚡ CƠ HỘI CUỐI! Đội kia vừa trả lời sai!
+                    </span>
+                </div>
+
+                <div id="q-prompt" class="font-jp text-lg sm:text-2xl leading-relaxed text-white font-medium min-h-[72px] flex items-center">
+                    Đang tải câu hỏi...
+                </div>
+
+                <!-- 4 Đáp án -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Render bằng JS -->
+                </div>
+
+                <!-- Giải thích sau khi hoàn thành câu -->
+                <div id="q-explanation-box" class="hidden bg-stone-950/90 border border-gold-500/30 rounded-2xl p-4 text-xs sm:text-sm space-y-1">
+                    <div id="q-explanation-title" class="font-bold text-gold-400">Giải thích</div>
+                    <p id="q-explanation-text" class="text-stone-300 leading-relaxed"></p>
+                </div>
+
+                <div class="flex justify-between items-center pt-2 border-t border-stone-800/80">
+                    <button onclick="battle.quitBattle()" class="text-xs text-stone-400 hover:text-crimson-400 font-semibold transition">
+                        ✕ Thoát trận
+                    </button>
+                    <span id="q-action-hint" class="text-xs text-stone-400">Chọn 1 đáp án</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MÀN HÌNH 4: KẾT QUẢ TRẬN ĐẤU               -->
+        <!-- ========================================== -->
+        <section id="screen-result" class="hidden max-w-xl mx-auto w-full">
+            <div class="bg-obsidian-900/95 border border-gold-500/40 rounded-3xl p-6 sm:p-8 text-center gold-glow space-y-6">
+                <div id="result-trophy" class="text-6xl animate-float">🏆</div>
+                <div>
+                    <div id="result-subtitle" class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-1">Kết Thúc Trận Đấu</div>
+                    <h2 id="result-headline" class="text-2xl sm:text-3xl font-black text-white">Chiến Thắng!</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-stone-950/90 p-4 rounded-2xl border border-stone-800">
+                    <div>
+                        <div id="res-p1-name" class="text-xs text-stone-400 truncate">Đội 1</div>
+                        <div id="res-p1-score" class="text-3xl font-black text-gold-400 mt-1">0</div>
+                    </div>
+                    <div>
+                        <div id="res-p2-name" class="text-xs text-stone-400 truncate">Đội 2</div>
+                        <div id="res-p2-score" class="text-3xl font-black text-crimson-400 mt-1">0</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="app.goHome()" class="flex-1 py-3 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-sm transition">
+                        🏠 Về Sảnh Chính
+                    </button>
+                    <button onclick="app.openLeaderboard()" class="flex-1 py-3 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-sm transition">
+                        🏆 Xem Bảng Xếp Hạng
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Bảng Xếp Hạng -->
+    <div id="leaderboard-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-500/40 rounded-3xl max-w-md w-full p-6 space-y-4 gold-glow">
+            <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+                <h3 class="font-display font-black text-lg text-gold-400">🏆 BẢNG XẾP HẠNG N1</h3>
+                <button onclick="app.closeLeaderboard()" class="text-stone-400 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <div id="leaderboard-list" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-sm">
+                <div class="text-center text-stone-400 py-6">Đang tải dữ liệu...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chẩn Đoán Kết Nối Online & Hướng Dẫn GitHub Pages / Firebase -->
+    <div id="diag-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 space-y-4 gold-glow">
+            <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+                <h3 class="font-bold text-base sm:text-lg text-amber-300">🩺 Chẩn Đoán Kết Nối Online & GitHub Pages</h3>
+                <button onclick="app.closeDiagModal()" class="text-stone-400 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <div id="diag-content" class="space-y-3 text-xs text-stone-300 leading-relaxed max-h-[70vh] overflow-y-auto pr-1">
+                <!-- Render bằng JS -->
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-stone-800">
+                <button onclick="app.retryOnlineConnection()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                    🔄 Thử Kết Nối Lại
+                </button>
+                <button onclick="app.closeDiagModal()" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs transition">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FIREBASE SDK + LOGIC ỨNG DỤNG             -->
+    <!-- ========================================== -->
+    <script type="module">
+        // Import các SDK cần thiết trực tiếp từ Firebase Hosting / gstatic v11.6.1
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
+            onSnapshot, collection, query, orderBy, limit, getDocs, where
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Cấu hình Firebase của bạn (For Firebase JS SDK v7.20.0 and later, measurementId is optional)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBYKtABNDkQBmhe51G03iJ0XSh45uqPlxI",
+            authDomain: "khanh1-62fe3.firebaseapp.com",
+            projectId: "khanh1-62fe3",
+            storageBucket: "khanh1-62fe3.firebasestorage.app",
+            messagingSenderId: "292717651010",
+            appId: "1:292717651010:web:eac4a733e058cef03679db",
+            measurementId: "G-9VJL9GMKH2"
+        };
+
+        // Khởi tạo Firebase
+        const firebaseApp = initializeApp(firebaseConfig);
+        let analytics = null;
+        if (window.location.protocol !== 'file:') {
+            isAnalyticsSupported().then((supported) => {
+                if (supported) {
+                    analytics = getAnalytics(firebaseApp);
+                }
+            }).catch(() => {});
+        }
+
+        const auth = getAuth(firebaseApp);
+        const db = getFirestore(firebaseApp);
+
+        // Ngân hàng câu hỏi JLPT N1 mặc định (50 câu chuẩn 問題1〜4)
+        const DEFAULT_QUESTIONS = [
+            { mondai: "問題1 • 漢字読み", prompt: "彼の<u>峻厳</u>な態度に、部下たちは誰も口を挟めなかった。", options: ["しゅんげん", "そうげん", "しゅんけん", "じゅんげん"], answer: 0, explanation: "峻厳（しゅんげん）：nghiêm khắc, nghiêm nghị đến mức khó gần." },
+            { mondai: "問題1 • 漢字読み", prompt: "長年の<u>研鑽</u>が実を結び、ついに世界的な賞を受賞した。", options: ["けんさん", "けんたん", "げんさん", "けんざん"], answer: 0, explanation: "研鑽（けんさん）：mài giũa, trau dồi kiến thức/kỹ năng." },
+            { mondai: "問題1 • 漢字読み", prompt: "その計画の<u>頓挫</u>は、資金不足が主な原因だった。", options: ["とんざ", "とんそ", "じゅんざ", "とんしょう"], answer: 0, explanation: "頓挫（とんざ）：bế tắc, thất bại giữa chừng, đình trệ." },
+            { mondai: "問題1 • 漢字読み", prompt: "相手の<u>挑発</u>に乗らず、冷静に対処することが大切だ。", options: ["ちょうはつ", "とうはつ", "ちょうばつ", "じょうはつ"], answer: 0, explanation: "挑発（ちょうはつ）：khiêu khích, trêu tức." },
+            { mondai: "問題1 • 漢字読み", prompt: "古い習慣を<u>踏襲</u>するだけでなく、革新も必要だ。", options: ["とうしゅう", "ふしゅう", "どうしゅう", "とうそう"], answer: 0, explanation: "踏襲（とうしゅう）：noi theo, kế thừa nguyên mẫu." },
+            { mondai: "問題1 • 漢字読み", prompt: "彼女の<u>聡明</u>な判断が、危機を未然に防いだ。", options: ["そうめい", "さとめい", "しょうめい", "ぞうめい"], answer: 0, explanation: "聡明（そうめい）：thông minh, sáng suốt, lanh lợi." },
+            { mondai: "問題1 • 漢字読み", prompt: "証拠が<u>湮滅</u>される前に、一刻も早く捜査を進めるべきだ。", options: ["いんめつ", "えんめつ", "あんめつ", "しんめつ"], answer: 0, explanation: "湮滅（いんめつ）：xóa sạch dấu vết, tiêu hủy chứng cứ." },
+            { mondai: "問題1 • 漢字読み", prompt: "新入社員の<u>拙速</u>な仕事ぶりが目につく。", options: ["せっそく", "ちゅつそく", "せつはや", "そつそく"], answer: 0, explanation: "拙速（せっそく）：làm vội vàng, ẩu tả cho xong chuyện." },
+            { mondai: "問題1 • 漢字読み", prompt: "その議論は<u>枝葉末節</u>にとらわれすぎて本質を見失っている。", options: ["しようまっせつ", "えだはまっせつ", "しようまつせつ", "しゅうまっせつ"], answer: 0, explanation: "枝葉末節（しようまっせつ）：tiểu tiết vụn vặt, cành lá râu ria." },
+            { mondai: "問題1 • 漢字読み", prompt: "首相の<u>施政方針</u>演説が国会で行われた。", options: ["せせいほうしん", "しせいほうしん", "せじほうしん", "しきほうしん"], answer: 0, explanation: "施政方針（せせいほうしん）：phương châm thi hành chính sách." },
+            { mondai: "問題1 • 漢字読み", prompt: "彼の<u>傲岸不遜</u>な物言いに、周囲は眉をひそめた。", options: ["ごうがんふそん", "きょうがんふそん", "ごうきふそん", "ごうがんふじゅん"], answer: 0, explanation: "傲岸不遜（ごうがんふそん）：ngạo mạn, tự cao tự đại, xấc xược." },
+            { mondai: "問題1 • 漢字読み", prompt: "<u>儚い</u>夢を追いかける日々も、青春の大切な一ページだ。", options: ["はかない", "むなしい", "せつない", "あわい"], answer: 0, explanation: "儚い（はかない）：mong manh, phù du, chóng tàn." },
+            { mondai: "問題1 • 漢字読み", prompt: "災害時の<u>孤立</u>集落への物資輸送が急がれている。", options: ["こりつ", "ころう", "くりつ", "こたつ"], answer: 0, explanation: "孤立（こりつ）：bị cô lập, tách rời." },
+
+            { mondai: "問題2 • 文脈規定", prompt: "新型ウイルスの影響で、観光業界はかつてない（　　　）に直面している。", options: ["窮地", "窮屈", "窮乏", "窮理"], answer: 0, explanation: "窮地（きゅうち）に直面する：đối mặt với tình thế ngặt nghèo, khốn cùng." },
+            { mondai: "問題2 • 文脈規定", prompt: "彼の説明は要領を得ず、かえって聞き手を（　　　）させた。", options: ["困惑", "混同", "混淆", "混濁"], answer: 0, explanation: "困惑（こんわく）させる：làm bối rối, lúng túng." },
+            { mondai: "問題2 • 文脈規定", prompt: "伝統技術を次世代へ（　　　）していくことは私たちの責務だ。", options: ["継承", "継投", "継母", "後継"], answer: 0, explanation: "継承（けいしょう）する：kế thừa, nối tiếp truyền thống." },
+            { mondai: "問題2 • 文脈規定", prompt: "相手が（　　　）を装っていても、本心は見抜ける。", options: ["温厚", "温存", "温暖", "温習"], answer: 0, explanation: "温厚（おんこう）を装う：giả vờ ôn hòa, hiền lành." },
+            { mondai: "問題2 • 文脈規定", prompt: "その契約には（　　　）な条項が含まれており、注意が必要だ。", options: ["曖昧", "明快", "端正", "率直"], answer: 0, explanation: "曖昧（あいまい）：mơ hồ, không rõ ràng." },
+            { mondai: "問題2 • 文脈規定", prompt: "長引く不況で、中小企業の経営は（　　　）を極めている。", options: ["逼迫", "普及", "波及", "言及"], answer: 0, explanation: "逼迫（ひっぱく）：căng thẳng, eo hẹp, cấp bách." },
+            { mondai: "問題2 • 文脈規定", prompt: "彼の功績は（　　　）に値するほど素晴らしい。", options: ["賞賛", "非難", "黙殺", "軽蔑"], answer: 0, explanation: "賞賛（しょうさん）に値する：xứng đáng được ca ngợi." },
+            { mondai: "問題2 • 文脈規定", prompt: "事実関係を（　　　）した上で、最終的な判断を下す。", options: ["精査", "省略", "誇張", "捏造"], answer: 0, explanation: "精査（せいさ）する：kiểm tra, điều tra kỹ lưỡng." },
+            { mondai: "問題2 • 文脈規定", prompt: "世論の（　　　）を受けて、政府は法案を撤回した。", options: ["反発", "賛同", "迎合", "追従"], answer: 0, explanation: "反発（はんぱつ）：sự phản đối, chống lại." },
+            { mondai: "問題2 • 文脈規定", prompt: "困難な状況でも希望を捨てない（　　　）な精神が求められる。", options: ["強靭", "脆弱", "優柔", "軽薄"], answer: 0, explanation: "強靭（きょうじん）：kiên cường, dẻo dai, vững chắc." },
+            { mondai: "問題2 • 文脈規定", prompt: "両国の関係修復に向けて、水面下で（　　　）が続けられている。", options: ["折衝", "衝突", "摩擦", "紛糾"], answer: 0, explanation: "折衝（せっしょう）：đàm phán, thương lượng." },
+            { mondai: "問題2 • 文脈規定", prompt: "無許可での撮影は著作権の（　　　）にあたる可能性がある。", options: ["侵害", "保護", "尊重", "擁護"], answer: 0, explanation: "侵害（しんがい）：xâm phạm quyền lợi." },
+            { mondai: "問題2 • 文脈規定", prompt: "彼の（　　　）な性格ゆえ、誰からも信頼されている。", options: ["誠実", "狡猾", "冷酷", "傲慢"], answer: 0, explanation: "誠実（せいじつ）：chân thành, thành thật." },
+
+            { mondai: "問題3 • 言い換え類義", prompt: "この件については、<u>あまねく</u>関係者に周知する必要がある。", options: ["広くすべての", "ごく一部の", "秘密裏に", "急に"], answer: 0, explanation: "あまねく（普く）：khắp nơi, rộng khắp tất cả." },
+            { mondai: "問題3 • 言い換え類義", prompt: "彼女の提案は、まさに<u>肯綮</u>に当たっている。", options: ["急所・要点", "的外れ", "冗談", "古い慣習"], answer: 0, explanation: "肯綮（こうけい）に当たる：trúng yếu huyệt, trúng trọng tâm vấn đề." },
+            { mondai: "問題3 • 言い換え類義", prompt: "雨脚が急に強まり、視界が<u>遮られた</u>。", options: ["ふさがれた", "ひらけた", "澄みきった", "広がった"], answer: 0, explanation: "遮る（さえぎる）：che khuất, cản trở tầm nhìn." },
+            { mondai: "問題3 • 言い換え類義", prompt: "その発言は場の空気を<u>凍りつかせた</u>。", options: ["気まずくさせた", "盛り上げた", "和ませた", "落ち着かせた"], answer: 0, explanation: "凍りつかせる：làm đóng băng, trở nên căng thẳng/khó xử." },
+            { mondai: "問題3 • 言い換え類義", prompt: "彼は<u>おぼろげながら</u>その日の出来事を思い出した。", options: ["はっきりしないが", "鮮明に", "完全に忘れて", "詳しく"], answer: 0, explanation: "おぼろげながら：mờ mờ, không rõ ràng lắm." },
+            { mondai: "問題3 • 言い換え類義", prompt: "新技術の導入によって、作業効率が<u>飛躍的に</u>向上した。", options: ["急激に・大きく", "わずかに", "徐々に", "横ばいに"], answer: 0, explanation: "飛躍的に：nhảy vọt, vượt bậc." },
+            { mondai: "問題3 • 言い換え類義", prompt: "彼の態度は<u>終始</u>一貫していた。", options: ["最初から最後まで", "途中で変わって", "時折", "曖昧に"], answer: 0, explanation: "終始（しゅうし）：từ đầu đến cuối." },
+            { mondai: "問題3 • 言い換え類義", prompt: "その計画は<u>白紙に戻された</u>。", options: ["中止・やり直しになった", "即座に承認された", "延長された", "拡大された"], answer: 0, explanation: "白紙に戻す：hủy bỏ, làm lại từ đầu." },
+            { mondai: "問題3 • 言い換え類義", prompt: "上司の指摘を<u>真摯に</u>受け止めるべきだ。", options: ["まじめに・真剣に", "軽く流して", "反論して", "無視して"], answer: 0, explanation: "真摯（しんし）に：nghiêm túc, chân thành." },
+            { mondai: "問題3 • 言い換え類義", prompt: "この薬には副作用が<u>皆無だ</u>とは言えない。", options: ["まったく無い", "非常に多い", "多少ある", "不明だ"], answer: 0, explanation: "皆無（かいむ）：hoàn toàn không có." },
+            { mondai: "問題3 • 言い換え類義", prompt: "彼の言葉には<u>重みがある</u>。", options: ["説得力がある", "軽薄だ", "根拠がない", "冗長だ"], answer: 0, explanation: "重みがある：có sức nặng, có giá trị/uy tín." },
+            { mondai: "問題3 • 言い換え類義", prompt: "問題は<u>未然に</u>防ぐことが肝心だ。", options: ["起こる前に", "起こった後に", "偶然に", "無理やり"], answer: 0, explanation: "未然に（みぜんに）：trước khi sự việc xảy ra." },
+
+            { mondai: "問題4 • 用法", prompt: "次の「<u>払拭</u>」を使った文として、最も適切なものを選びなさい。", options: ["長年の偏見を払拭するのは容易ではない。", "朝露をタオルで払拭して出かけた。", "借金を毎月少しずつ払拭している。", "埃をほうきで払拭した。"], answer: 0, explanation: "払拭（ふっしょく）dùng cho cảm xúc/ấn tượng tiêu cực như 偏見・疑念・不安 (xóa bỏ định kiến/nghi ngờ)." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>看破</u>」を使った文として、最も適切なものを選びなさい。", options: ["彼は相手の嘘を瞬時に看破した。", "遠くの山々を双眼鏡で看破した。", "書類の内容を細かく看破して署名した。", "病気の原因を薬で看破した。"], answer: 0, explanation: "看破（かんぱ）する：nhìn thấu bản chất, gian kế, lời nói dối." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>一蹴</u>」を使った文として、最も適切なものを選びなさい。", options: ["委員会はその非現実的な案を一蹴した。", "マラソンで先頭集団を一蹴してゴールした。", "一杯の水を一蹴で飲み干した。", "問題を丁寧に分析して一蹴した。"], answer: 0, explanation: "一蹴（いっしゅう）する：bác bỏ thẳng thừng, gạt phăng đi." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>網羅</u>」を使った文として、最も適切なものを選びなさい。", options: ["この事典は専門用語を幅広く網羅している。", "魚を網で網羅して捕まえた。", "試験範囲を網羅して忘れた。", "部屋全体を掃除機で網羅した。"], answer: 0, explanation: "網羅（もうら）する：bao quát, tổng hợp đầy đủ các mục/nội dung." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>堪能</u>」を使った文として、最も適切なものを選びなさい。", options: ["京都の秋景色を心ゆくまで堪能した。", "彼は英語を堪能に話せる。", "テストの点数を堪能に取った。", "荷物を堪能に運び終えた。"], answer: 0, explanation: "堪能（たんのう）する：thưởng thức, tận hưởng thỏa thích." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>看過</u>」を使った文として、最も適切なものを選びなさい。", options: ["不正行為を看過することはできない。", "時計を見て時間を看過した。", "友達の家を看過して通り過ぎた。", "映画の結末を看過して感動した。"], answer: 0, explanation: "看過（かんか）する：làm ngơ, bỏ qua (lỗi lầm, vấn đề)." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>凌駕</u>」を使った文として、最も適切なものを選びなさい。", options: ["今回の記録は過去の最高記録を凌駕した。", "高い山をロープで凌駕した。", "相手の意見を凌駕して賛成した。", "眠気をコーヒーで凌駕した。"], answer: 0, explanation: "凌駕（りょうが）する：vượt trội, lấn át, vượt qua." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>杞憂</u>」を使った文として、最も適切なものを選びなさい。", options: ["雨が降るのではないかと心配したが、杞憂に終わった。", "将来に向けて杞憂を立てて準備した。", "彼の杞憂な性格がみんなを助けた。", "杞憂を飲んで体調が良くなった。"], answer: 0, explanation: "杞憂（きゆう）：lo xa vô ích, lo lắng không đâu." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>台頭</u>」を使った文として、最も適切なものを選びなさい。", options: ["若手研究者の台頭が著しい。", "朝日が山から台頭してきた。", "机の上に本を台頭して置いた。", "気温が急に台頭して暑くなった。"], answer: 0, explanation: "台頭（たいとう）する：nổi lên, trỗi dậy (thế lực, nhân tài)." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>妥協</u>」を使った文として、最も適切なものを選びなさい。", options: ["双方が歩み寄り、妥協点を見つけた。", "意見を妥協して主張し続けた。", "約束を妥協して破った。", "成績が妥協して上がった。"], answer: 0, explanation: "妥協（だきょう）する：thỏa hiệp, nhượng bộ lẫn nhau." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>陳腐</u>」を使った文として、最も適切なものを選びなさい。", options: ["陳腐な表現を避け、新しい切り口で書いた。", "料理が陳腐になって食べられなくなった。", "建物が陳腐して壊れそうだ。", "約束を陳腐して遅刻した。"], answer: 0, explanation: "陳腐（ちんぷ）：cũ kỹ, nhàm chán, sáo rỗng." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>反映</u>」を使った文として、最も適切なものを選びなさい。", options: ["調査結果が政策に反映された。", "鏡に顔を反映して身だしなみを整えた。", "友達の意見を反映して無視した。", "雨で地面が反映して光っている。"], answer: 0, explanation: "反映（はんえい）する：phản ánh, tác động vào kết quả/hiện thực." },
+            { mondai: "問題4 • 用法", prompt: "次の「<u>普及</u>」を使った文として、最も適切なものを選びなさい。", options: ["スマートフォンの普及により生活が変わった。", "病気が地域全体に普及した。", "秘密が世間に普及してしまった。", "水が地面に普及して消えた。"], answer: 0, explanation: "普及（ふきゅう）する：phổ cập, lan rộng (thiết bị, kiến thức)." }
+        ];
+
+        const AVATARS = ["🥷", "⚔️", "🦊", "🐉", "⛩️", "🎴", "🏮", "🗡️", "🦉", "🐺", "🌙", "🔥", "⚡", "🌸", "🧠", "👑"];
+        const TITLES = [
+            "Tân Binh N1", "Kiếm Khách Tập Sự", "Ẩn Sĩ Ngữ Pháp", "Học Giả Kanji",
+            "Bóng Đêm Shinobi", "Thượng Nhẫn Từ Vựng", "Đại Sư JLPT N1", "Huyền Thoại Đấu Trường"
+        ];
+
+        // Âm thanh Web Audio API
+        const soundEngine = {
+            muted: false,
+            ctx: null,
+            ensureCtx() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            },
+            toggleMute() {
+                this.muted = !this.muted;
+                document.getElementById('audio-icon').textContent = this.muted ? "🔇" : "🔊";
+            },
+            playTone(freq, duration = 0.15, type = 'sine', gainVal = 0.12) {
+                if (this.muted) return;
+                this.ensureCtx();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            correct() {
+                this.playTone(587.33, 0.12, 'triangle', 0.14);
+                setTimeout(() => this.playTone(880, 0.22, 'triangle', 0.14), 100);
+            },
+            wrong() {
+                this.playTone(190, 0.25, 'sawtooth', 0.12);
+            },
+            steal() {
+                this.playTone(440, 0.1, 'square', 0.08);
+                setTimeout(() => this.playTone(660, 0.14, 'square', 0.08), 90);
+            },
+            win() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 0.22, 'triangle', 0.14), idx * 120);
+                });
+            }
+        };
+        window.soundEngine = soundEngine;
+
+        // Quản lý ngân hàng câu hỏi & Excel (SheetJS)
+        const excelManager = {
+            customQuestions: null,
+            customFileName: "",
+
+            getActiveBank() {
+                return (Array.isArray(this.customQuestions) && this.customQuestions.length > 0)
+                    ? this.customQuestions
+                    : DEFAULT_QUESTIONS;
+            },
+
+            refreshUI() {
+                const activeBank = this.getActiveBank();
+                const isCustom = Array.isArray(this.customQuestions) && this.customQuestions.length > 0;
+                const badge = document.getElementById('bank-status-badge');
+                const desc = document.getElementById('bank-source-desc');
+                const resetRow = document.getElementById('excel-reset-row');
+                const fileLabel = document.getElementById('excel-filename-label');
+                const roomMaxLabel = document.getElementById('room-max-q-label');
+                const roomBankSummary = document.getElementById('room-bank-summary');
+
+                if (badge) {
+                    badge.textContent = isCustom
+                        ? `Tùy chỉnh: ${activeBank.length} câu`
+                        : `Mặc định: ${activeBank.length} câu`;
+                }
+                if (desc) {
+                    desc.textContent = isCustom
+                        ? `Đang dùng bộ đề từ file "${this.customFileName}" (${activeBank.length} câu hỏi).`
+                        : `Chuẩn 4 dạng đề thi từ vựng JLPT N1 (問題1〜4). Bạn có thể tải file Excel đề thi riêng lên bất cứ lúc nào.`;
+                }
+                if (resetRow) {
+                    resetRow.classList.toggle('hidden', !isCustom);
+                    if (fileLabel) fileLabel.textContent = this.customFileName;
+                }
+                if (roomMaxLabel) {
+                    roomMaxLabel.textContent = `Tối đa ${activeBank.length} câu`;
+                }
+                if (roomBankSummary) {
+                    roomBankSummary.textContent = isCustom
+                        ? `📊 Bộ đề: ${this.customFileName} (${activeBank.length} câu)`
+                        : `📊 Bộ đề: Mặc định (${activeBank.length} câu)`;
+                }
+
+                ['ai-qcount-input', 'room-qcount-input'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.max = String(activeBank.length);
+                        if (Number(el.value) > activeBank.length) {
+                            el.value = String(activeBank.length);
+                        }
+                    }
+                });
+            },
+
+            parseRowsToQuestions(rows) {
+                const parsed = [];
+                for (const row of rows) {
+                    const mondai = String(row.mondai || row.Mondai || row.Dạng || row.dang || "JLPT N1").trim();
+                    const rawPrompt = String(row.prompt || row.Prompt || row.CâuHỏi || row.cau_hoi || row.question || "").trim();
+                    const opts = [
+                        row.option1 ?? row.opt1 ?? row.A ?? row.a ?? "",
+                        row.option2 ?? row.opt2 ?? row.B ?? row.b ?? "",
+                        row.option3 ?? row.opt3 ?? row.C ?? row.c ?? "",
+                        row.option4 ?? row.opt4 ?? row.D ?? row.d ?? ""
+                    ].map(v => String(v ?? "").trim());
+
+                    if (!rawPrompt || opts.some(o => !o)) continue;
+
+                    let ansIdx = 0;
+                    const rawAns = String(row.answer ?? row.Answer ?? row.ĐápÁn ?? row.dap_an ?? "1").trim().toUpperCase();
+                    if (["A", "1"].includes(rawAns)) ansIdx = 0;
+                    else if (["B", "2"].includes(rawAns)) ansIdx = 1;
+                    else if (["C", "3"].includes(rawAns)) ansIdx = 2;
+                    else if (["D", "4"].includes(rawAns)) ansIdx = 3;
+
+                    const explanation = String(
+                        row.explanation || row.Explanation || row.GiảiThích || row.giai_thich || ""
+                    ).trim();
+
+                    const formattedPrompt = rawPrompt.replace(/\*\*(.+?)\*\*/g, '<u>$1</u>');
+
+                    parsed.push({
+                        mondai,
+                        prompt: formattedPrompt,
+                        options: opts,
+                        answer: ansIdx,
+                        explanation: explanation || `Đáp án đúng là: ${opts[ansIdx]}`
+                    });
+                }
+                return parsed;
+            },
+
+            handleFileUpload(event, forRoom = false) {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                if (typeof XLSX === 'undefined') {
+                    app.toast("Thư viện đọc Excel (SheetJS) chưa tải xong.", "error");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+                        const questions = this.parseRowsToQuestions(rows);
+
+                        if (questions.length === 0) {
+                            app.toast("Không tìm thấy câu hỏi hợp lệ trong file Excel!", "error");
+                            return;
+                        }
+
+                        this.customQuestions = questions;
+                        this.customFileName = file.name;
+                        this.refreshUI();
+                        app.toast(`Đã nạp thành công ${questions.length} câu từ "${file.name}"!`, "success");
+
+                        if (forRoom && multiplayer.isHost && multiplayer.roomId) {
+                            multiplayer.syncBankToRoom();
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        app.toast("Lỗi khi đọc file Excel. Hãy kiểm tra lại định dạng.", "error");
+                    } finally {
+                        event.target.value = "";
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            },
+
+            resetToDefaultBank() {
+                this.customQuestions = null;
+                this.customFileName = "";
+                this.refreshUI();
+                app.toast("Đã quay lại bộ đề mặc định JLPT N1.", "info");
+                if (multiplayer.isHost && multiplayer.roomId) {
+                    multiplayer.syncBankToRoom();
+                }
+            },
+
+            downloadSampleExcel() {
+                if (typeof XLSX === 'undefined') {
+                    app.toast("Thư viện XLSX chưa sẵn sàng.", "error");
+                    return;
+                }
+                const sampleRows = DEFAULT_QUESTIONS.map(q => ({
+                    mondai: q.mondai,
+                    prompt: q.prompt.replace(/<\/?u>/g, "**"),
+                    option1: q.options[0],
+                    option2: q.options[1],
+                    option3: q.options[2],
+                    option4: q.options[3],
+                    answer: q.answer + 1,
+                    explanation: q.explanation
+                }));
+                const ws = XLSX.utils.json_to_sheet(sampleRows);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "JLPT_N1_Questions");
+                XLSX.writeFile(wb, "JLPT_N1_Sample_Questions.xlsx");
+            }
+        };
+        window.excelManager = excelManager;
+
+        // Trạng thái & điều hướng ứng dụng
+        const app = {
+            uid: "guest-" + Math.random().toString(36).slice(2, 8),
+            onlineReady: false,
+            lastDiagInfo: {
+                protocol: window.location.protocol,
+                origin: window.location.origin,
+                pathname: window.location.pathname,
+                authStatus: "Đang khởi tạo...",
+                firestoreStatus: "Chưa kiểm tra",
+                lastError: ""
+            },
+            profile: {
+                name: "Võ Sĩ N1",
+                avatar: "🥷",
+                bestScore: 0,
+                wins: 0
+            },
+
+            init() {
+                this.loadLocalProfile();
+                this.renderAvatarGrid();
+                this.renderProfileUI();
+                excelManager.refreshUI();
+                this.spawnSakura();
+                this.showScreen('screen-lobby');
+
+                if (window.location.protocol === 'file:') {
+                    this.lastDiagInfo.authStatus = "Bị chặn do mở qua file://";
+                    this.lastDiagInfo.lastError = "Trình duyệt chặn ES Module / Firebase Auth khi mở trực tiếp file://. Hãy chạy qua Local Server hoặc GitHub Pages.";
+                    this.setConnectionStatus(false, "Lỗi file:// (Cần Server)");
+                    return;
+                }
+
+                this.connectFirebase();
+            },
+
+            async connectFirebase() {
+                this.setConnectionStatus(false, "Đang kết nối...", "connecting");
+                this.lastDiagInfo.authStatus = "Đang đăng nhập ẩn danh...";
+                this.lastDiagInfo.lastError = "";
+
+                try {
+                    const cred = await signInAnonymously(auth);
+                    this.uid = cred.user.uid;
+                    this.lastDiagInfo.authStatus = `Thành công (${cred.user.uid.slice(0, 8)}...)`;
+                    document.getElementById('player-uid-tag').textContent = `ID: ${cred.user.uid.slice(0, 6)}`;
+
+                    this.lastDiagInfo.firestoreStatus = "Đang kiểm tra Firestore...";
+                    await this.syncProfileWithFirestore();
+                    this.onlineReady = true;
+                    this.lastDiagInfo.firestoreStatus = "Sẵn sàng (Read/Write OK)";
+                    this.setConnectionStatus(true, "Online Sẵn Sàng", "ready");
+                } catch (err) {
+                    console.error("Firebase Auth/Firestore error:", err);
+                    this.lastDiagInfo.lastError = `${err.code || "Error"}: ${err.message}`;
+                    if (String(err.code || err.message || "").includes("auth/")) {
+                        this.lastDiagInfo.authStatus = `Lỗi Auth (${err.code || "disabled/blocked"})`;
+                    }
+
+                    // Thử kiểm tra trực tiếp Firestore (hoạt động nếu Firestore Rules cho phép hoặc đã bật database)
+                    try {
+                        this.lastDiagInfo.firestoreStatus = "Đang thử kết nối trực tiếp Firestore...";
+                        await this.syncProfileWithFirestore();
+                        this.onlineReady = true;
+                        this.lastDiagInfo.firestoreStatus = "Sẵn sàng (Firestore trực tiếp)";
+                        this.setConnectionStatus(true, "Online Sẵn Sàng", "ready");
+                    } catch (fsErr) {
+                        console.error("Firestore fallback error:", fsErr);
+                        this.onlineReady = false;
+                        this.lastDiagInfo.firestoreStatus = `Lỗi Firestore (${fsErr.code || "permission/not-found"})`;
+                        this.lastDiagInfo.lastError = `Auth: ${err.code || err.message} | Firestore: ${fsErr.code || fsErr.message}`;
+                        document.getElementById('player-uid-tag').textContent = `ID: ${this.uid.slice(0, 6)}`;
+                        this.setConnectionStatus(false, "Lỗi Kết Nối Online", "error");
+                    }
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        this.uid = user.uid;
+                        document.getElementById('player-uid-tag').textContent = `ID: ${user.uid.slice(0, 6)}`;
+                    }
+                });
+            },
+
+            async retryOnlineConnection() {
+                if (window.location.protocol === 'file:') {
+                    this.toast("Không thể kết nối online khi mở trực tiếp file://. Hãy dùng GitHub Pages hoặc Live Server.", "error");
+                    this.openDiagModal();
+                    return;
+                }
+                await this.connectFirebase();
+                this.openDiagModal();
+                if (this.onlineReady) {
+                    this.toast("Đã kết nối Online thành công!", "success");
+                }
+            },
+
+            setConnectionStatus(online, label, state = "connecting") {
+                const dot = document.getElementById('conn-dot');
+                const text = document.getElementById('conn-text');
+                const pill = document.getElementById('online-mode-pill');
+
+                if (dot) {
+                    dot.className = state === "ready"
+                        ? "w-2 h-2 rounded-full bg-emerald-400"
+                        : state === "error"
+                            ? "w-2 h-2 rounded-full bg-crimson-500"
+                            : "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+                }
+                if (text) text.textContent = label;
+
+                if (pill) {
+                    if (state === "ready") {
+                        pill.className = "cursor-pointer text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+                        pill.textContent = "Đồng Bộ Real-time";
+                    } else if (state === "error") {
+                        pill.className = "cursor-pointer text-xs font-semibold px-2.5 py-1 rounded-full bg-crimson-500/15 text-crimson-300 border border-crimson-500/40";
+                        pill.textContent = "Chưa kết nối (Xem lỗi)";
+                    } else {
+                        pill.className = "cursor-pointer text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30";
+                        pill.textContent = "Đang kết nối...";
+                    }
+                }
+            },
+
+            openDiagModal() {
+                const modal = document.getElementById('diag-modal');
+                const box = document.getElementById('diag-content');
+                const info = this.lastDiagInfo;
+                const isGitHubPages = info.origin.includes("github.io");
+
+                box.innerHTML = `
+                    <div class="bg-stone-950 border border-stone-800 rounded-2xl p-3.5 space-y-1.5 font-mono text-[11px]">
+                        <div><span class="text-stone-400">URL / Origin:</span> <span class="text-gold-300">${info.origin}${info.pathname}</span></div>
+                        <div><span class="text-stone-400">Protocol:</span> <span class="${info.protocol === 'file:' ? 'text-crimson-400' : 'text-emerald-400'}">${info.protocol}</span></div>
+                        <div><span class="text-stone-400">Firebase Auth (Anonymous):</span> <span class="text-white">${info.authStatus}</span></div>
+                        <div><span class="text-stone-400">Cloud Firestore:</span> <span class="text-white">${info.firestoreStatus}</span></div>
+                        ${info.lastError ? `<div class="text-crimson-400 pt-1 border-t border-stone-800">Chi tiết lỗi: ${info.lastError}</div>` : ""}
+                    </div>
+
+                    <div class="space-y-2 text-xs text-stone-300">
+                        <p class="font-bold text-gold-400">Cách khắc phục nếu gặp lỗi 404 trên GitHub Pages hoặc không kết nối Online:</p>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Lỗi 404 trên GitHub Pages:</strong> File trong repository phải đặt tên chính xác là <code class="text-emerald-300">index.html</code> (chữ thường toàn bộ, nằm ở thư mục gốc của branch được chọn trong <em>Settings → Pages</em>). Nếu repo là dự án con (<code class="text-gold-300">username.github.io/ten-repo/</code>), hãy truy cập đúng đường dẫn có dấu gạch chéo cuối cùng.</li>
+                            <li><strong>Bật Anonymous Auth trên Firebase:</strong> Vào Firebase Console dự án <code class="text-gold-300">khanh1-62fe3</code> → <em>Build → Authentication → Sign-in method</em> → bật <strong>Anonymous</strong>.</li>
+                            <li><strong>Tạo Cloud Firestore & Rules:</strong> Vào <em>Build → Firestore Database</em> → tạo database (nếu chưa có) và thiết lập Rules cho phép đọc/ghi các collection <code class="text-gold-300">players</code> và <code class="text-gold-300">rooms</code>:
+                                <pre class="mt-1 p-2.5 rounded-xl bg-stone-950 border border-stone-800 text-[11px] text-emerald-300 overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+                            </li>
+                            ${isGitHubPages ? `<li><strong>Authorized domains:</strong> Đảm bảo tên miền <code class="text-gold-300">${window.location.hostname}</code> có trong <em>Authentication → Settings → Authorized domains</em> (mặc định Firebase tự thêm <code class="text-gold-300">*.github.io</code>).</li>` : ""}
+                        </ul>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+            },
+
+            closeDiagModal() {
+                document.getElementById('diag-modal').classList.add('hidden');
+            },
+
+            loadLocalProfile() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem("jlpt_n1_arena_profile") || "null");
+                    if (saved) {
+                        this.profile = { ...this.profile, ...saved };
+                    }
+                } catch (_) {}
+            },
+
+            saveLocalProfile() {
+                try {
+                    localStorage.setItem("jlpt_n1_arena_profile", JSON.stringify(this.profile));
+                } catch (_) {}
+            },
+
+            async syncProfileWithFirestore() {
+                const targetUid = auth.currentUser?.uid || this.uid;
+                const ref = doc(db, "players", targetUid);
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    this.profile.bestScore = Math.max(this.profile.bestScore, Number(data.bestScore || 0));
+                    this.profile.wins = Math.max(this.profile.wins, Number(data.wins || 0));
+                    if (data.name && !localStorage.getItem("jlpt_n1_arena_profile")) {
+                        this.profile.name = data.name;
+                        this.profile.avatar = data.avatar || "🥷";
+                    }
+                }
+                await this.pushProfileToFirestore();
+                this.renderProfileUI();
+            },
+
+            async pushProfileToFirestore() {
+                if (!auth.currentUser) return;
+                const title = this.getTitleForScore(this.profile.bestScore);
+                await setDoc(doc(db, "players", (auth.currentUser?.uid || app.uid)), {
+                    uid: (auth.currentUser?.uid || app.uid),
+                    name: this.profile.name,
+                    avatar: this.profile.avatar,
+                    title,
+                    bestScore: Number(this.profile.bestScore || 0),
+                    wins: Number(this.profile.wins || 0),
+                    updatedAt: Date.now()
+                }, { merge: true });
+            },
+
+            getTitleForScore(score) {
+                const idx = Math.min(TITLES.length - 1, Math.floor(Number(score || 0) / 3));
+                return TITLES[idx];
+            },
+
+            saveProfile() {
+                const input = document.getElementById('player-name-input');
+                const cleanName = (input?.value || "").trim().slice(0, 18);
+                this.profile.name = cleanName || "Võ Sĩ N1";
+                this.saveLocalProfile();
+                this.renderProfileUI();
+                this.pushProfileToFirestore().catch(() => {});
+            },
+
+            selectAvatar(av) {
+                this.profile.avatar = av;
+                this.saveLocalProfile();
+                this.renderAvatarGrid();
+                this.renderProfileUI();
+                this.pushProfileToFirestore().catch(() => {});
+            },
+
+            renderAvatarGrid() {
+                const grid = document.getElementById('avatar-grid');
+                if (!grid) return;
+                grid.innerHTML = AVATARS.map(av => {
+                    const active = av === this.profile.avatar;
+                    return `<button type="button" onclick="app.selectAvatar('${av}')"
+                        class="h-8 rounded-lg flex items-center justify-center text-base border transition ${
+                            active
+                                ? "bg-gold-500/20 border-gold-400 scale-105"
+                                : "bg-stone-900 border-stone-800 hover:border-stone-600"
+                        }">${av}</button>`;
+                }).join("");
+            },
+
+            renderProfileUI() {
+                const nameInput = document.getElementById('player-name-input');
+                if (nameInput && document.activeElement !== nameInput) {
+                    nameInput.value = this.profile.name;
+                }
+                const avDisp = document.getElementById('selected-avatar-display');
+                if (avDisp) avDisp.textContent = this.profile.avatar;
+
+                const title = this.getTitleForScore(this.profile.bestScore);
+                const titleDisp = document.getElementById('selected-title-display');
+                if (titleDisp) titleDisp.textContent = title;
+
+                const bestEl = document.getElementById('stat-best-score');
+                const winsEl = document.getElementById('stat-wins');
+                const rankEl = document.getElementById('stat-rank');
+                if (bestEl) bestEl.textContent = String(this.profile.bestScore);
+                if (winsEl) winsEl.textContent = String(this.profile.wins);
+                if (rankEl) rankEl.textContent = title.split(" ").slice(0, 2).join(" ");
+            },
+
+            normalizeDurationInput(inputEl) {
+                let val = parseInt(inputEl.value, 10);
+                if (isNaN(val)) val = 15;
+                val = Math.max(5, Math.min(300, val));
+                inputEl.value = String(val);
+                return val;
+            },
+
+            setDurationValue(inputId, sec) {
+                const el = document.getElementById(inputId);
+                if (!el) return;
+                el.value = String(sec);
+                el.dispatchEvent(new Event('change'));
+            },
+
+            showScreen(id) {
+                ['screen-lobby', 'screen-waiting', 'screen-battle', 'screen-result'].forEach(secId => {
+                    const sec = document.getElementById(secId);
+                    if (sec) sec.classList.toggle('hidden', secId !== id);
+                });
+            },
+
+            goHome() {
+                battle.stopTimers();
+                if (multiplayer.roomId) {
+                    multiplayer.leaveRoom(true);
+                }
+                this.showScreen('screen-lobby');
+            },
+
+            copyRoomCode() {
+                const code = document.getElementById('display-room-code')?.textContent || "";
+                if (!code || code === "------") return;
+                navigator.clipboard?.writeText(code).then(() => {
+                    this.toast(`Đã sao chép mã phòng: ${code}`, "success");
+                }).catch(() => {
+                    this.toast(`Mã phòng: ${code}`, "info");
+                });
+            },
+
+            toast(message, type = "info") {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const colors = {
+                    success: "bg-emerald-950/95 border-emerald-500 text-emerald-200",
+                    error: "bg-crimson-950/95 border-crimson-500 text-crimson-200",
+                    info: "bg-stone-900/95 border-gold-500/60 text-gold-200"
+                };
+                const div = document.createElement('div');
+                div.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl transition ${colors[type] || colors.info}`;
+                div.textContent = message;
+                container.appendChild(div);
+                setTimeout(() => {
+                    div.style.opacity = '0';
+                    setTimeout(() => div.remove(), 250);
+                }, 2800);
+            },
+
+            spawnSakura() {
+                const container = document.getElementById('sakura-container');
+                if (!container) return;
+                for (let i = 0; i < 12; i++) {
+                    const petal = document.createElement('div');
+                    petal.className = 'sakura-petal';
+                    const size = 8 + Math.random() * 8;
+                    petal.style.width = `${size}px`;
+                    petal.style.height = `${size * 0.8}px`;
+                    petal.style.left = `${Math.random() * 100}%`;
+                    petal.style.animationDuration = `${8 + Math.random() * 9}s`;
+                    petal.style.animationDelay = `${Math.random() * 6}s`;
+                    container.appendChild(petal);
+                }
+            },
+
+            startAiBattle(difficulty) {
+                const durInput = document.getElementById('ai-duration-input');
+                const qInput = document.getElementById('ai-qcount-input');
+                const duration = this.normalizeDurationInput(durInput);
+                const bank = excelManager.getActiveBank();
+                const qCount = Math.max(1, Math.min(50, bank.length, parseInt(qInput?.value || "10", 10) || 10));
+
+                const aiNames = {
+                    genin: "Hạ Nhẫn Bot",
+                    jonin: "Thượng Nhẫn Sensei",
+                    kage: "Kiếm Thánh N1"
+                };
+                const aiAvatars = {
+                    genin: "🐣",
+                    jonin: "🦊",
+                    kage: "👺"
+                };
+
+                const shuffled = [...bank].sort(() => Math.random() - 0.5).slice(0, qCount);
+
+                battle.start({
+                    mode: 'ai',
+                    aiDifficulty: difficulty,
+                    duration,
+                    questions: shuffled,
+                    p1: { uid: this.uid, name: this.profile.name, avatar: this.profile.avatar, score: 0 },
+                    p2: { uid: 'ai-bot', name: aiNames[difficulty] || "AI Sensei", avatar: aiAvatars[difficulty] || "🤖", score: 0 }
+                });
+            },
+
+            async openLeaderboard() {
+                const modal = document.getElementById('leaderboard-modal');
+                const list = document.getElementById('leaderboard-list');
+                modal.classList.remove('hidden');
+                list.innerHTML = `<div class="text-center text-stone-400 py-6">Đang tải bảng xếp hạng...</div>`;
+
+                try {
+                    const q = query(collection(db, "players"), orderBy("bestScore", "desc"), limit(15));
+                    const snap = await getDocs(q);
+                    if (snap.empty) {
+                        list.innerHTML = `<div class="text-center text-stone-400 py-6">Chưa có dữ liệu xếp hạng. Hãy thi đấu ngay!</div>`;
+                        return;
+                    }
+                    let rank = 0;
+                    list.innerHTML = snap.docs.map(d => {
+                        rank++;
+                        const p = d.data();
+                        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+                        return `
+                            <div class="flex items-center justify-between bg-stone-950/80 border border-stone-800 rounded-xl px-3.5 py-2.5">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="font-bold text-base w-7 text-center">${medal}</span>
+                                    <span class="text-xl">${p.avatar || "🥷"}</span>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-white truncate">${p.name || "Võ Sĩ"}</div>
+                                        <div class="text-[11px] text-stone-400">${p.title || "Tân Binh N1"} • ${p.wins || 0} thắng</div>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="font-black text-gold-400 text-base">${p.bestScore || 0}</div>
+                                    <div class="text-[10px] text-stone-500">ĐIỂM</div>
+                                </div>
+                            </div>`;
+                    }).join("");
+                } catch (err) {
+                    list.innerHTML = `<div class="text-center text-amber-300 py-6 text-xs space-y-2">
+                        <div>Không thể tải BXH Online (${err.code || err.message}).</div>
+                        <div>Điểm cao nhất của bạn: <b>${this.profile.bestScore}</b> • Thắng: <b>${this.profile.wins}</b>.</div>
+                    </div>`;
+                }
+            },
+
+            closeLeaderboard() {
+                document.getElementById('leaderboard-modal').classList.add('hidden');
+            }
+        };
+        window.app = app;
+
+        // Chế độ Đấu Online Real-time qua Firestore
+        const multiplayer = {
+            roomId: null,
+            isHost: false,
+            unsubscribe: null,
+            roomData: null,
+
+            generateCode() {
+                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                let code = "";
+                for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+                return code;
+            },
+
+            async ensureOnlineReady() {
+                if (window.location.protocol === 'file:') {
+                    app.toast("Hãy mở trang qua GitHub Pages hoặc Local Server để đấu online.", "error");
+                    app.openDiagModal();
+                    return false;
+                }
+                if (!auth.currentUser || !app.onlineReady) {
+                    await app.connectFirebase();
+                }
+                if (!app.onlineReady) {
+                    app.toast("Chưa kết nối được Online. Nhấn vào trạng thái kết nối để xem chi tiết.", "error");
+                    return false;
+                }
+                return true;
+            },
+
+            async createRoom() {
+                if (!(await this.ensureOnlineReady())) return;
+
+                const code = this.generateCode();
+                const bank = excelManager.getActiveBank();
+                const qCount = Math.min(50, 10, bank.length);
+                const roomPayload = {
+                    code,
+                    hostUid: (auth.currentUser?.uid || app.uid),
+                    status: "waiting",
+                    duration: 15,
+                    qCount,
+                    questions: [...bank].sort(() => Math.random() - 0.5).slice(0, qCount),
+                    p1: {
+                        uid: (auth.currentUser?.uid || app.uid),
+                        name: app.profile.name,
+                        avatar: app.profile.avatar,
+                        score: 0
+                    },
+                    p2: null,
+                    currentQIndex: 0,
+                    wrongTeams: [],
+                    questionResolved: false,
+                    lastWinnerTeam: null,
+                    createdAt: Date.now()
+                };
+
+                try {
+                    await setDoc(doc(db, "rooms", code), roomPayload);
+                    this.attachRoomListener(code, true);
+                    app.showScreen('screen-waiting');
+                } catch (err) {
+                    app.lastDiagInfo.lastError = `${err.code || "Error"}: ${err.message}`;
+                    app.toast("Không thể tạo phòng: " + (err.code || err.message), "error");
+                }
+            },
+
+            async joinRoomByCode() {
+                const input = document.getElementById('join-room-code');
+                const code = (input?.value || "").trim().toUpperCase();
+                if (code.length < 4) {
+                    app.toast("Vui lòng nhập mã phòng hợp lệ.", "error");
+                    return;
+                }
+                if (!(await this.ensureOnlineReady())) return;
+
+                try {
+                    const ref = doc(db, "rooms", code);
+                    const snap = await getDoc(ref);
+                    if (!snap.exists()) {
+                        app.toast("Không tìm thấy phòng với mã này!", "error");
+                        return;
+                    }
+                    const data = snap.data();
+                    const isP1 = data.p1?.uid === (auth.currentUser?.uid || app.uid);
+                    if (!isP1 && data.p2 && data.p2.uid !== (auth.currentUser?.uid || app.uid)) {
+                        app.toast("Phòng đã đủ 2 người chơi!", "error");
+                        return;
+                    }
+                    if (!isP1) {
+                        await updateDoc(ref, {
+                            p2: {
+                                uid: (auth.currentUser?.uid || app.uid),
+                                name: app.profile.name,
+                                avatar: app.profile.avatar,
+                                score: 0
+                            }
+                        });
+                    }
+                    this.attachRoomListener(code, isP1);
+                    app.showScreen('screen-waiting');
+                } catch (err) {
+                    app.lastDiagInfo.lastError = `${err.code || "Error"}: ${err.message}`;
+                    app.toast("Lỗi vào phòng: " + (err.code || err.message), "error");
+                }
+            },
+
+            async quickMatch() {
+                if (!(await this.ensureOnlineReady())) return;
+
+                try {
+                    const q = query(collection(db, "rooms"), where("status", "==", "waiting"), limit(10));
+                    const snap = await getDocs(q);
+                    const openRoom = snap.docs.find(d => {
+                        const val = d.data();
+                        return val.p1?.uid !== (auth.currentUser?.uid || app.uid) && !val.p2;
+                    });
+                    if (openRoom) {
+                        const code = openRoom.id;
+                        await updateDoc(doc(db, "rooms", code), {
+                            p2: {
+                                uid: (auth.currentUser?.uid || app.uid),
+                                name: app.profile.name,
+                                avatar: app.profile.avatar,
+                                score: 0
+                            }
+                        });
+                        this.attachRoomListener(code, false);
+                        app.showScreen('screen-waiting');
+                    } else {
+                        await this.createRoom();
+                        app.toast("Không có phòng trống, đã tạo phòng mới — chờ đối thủ!", "info");
+                    }
+                } catch (err) {
+                    app.lastDiagInfo.lastError = `${err.code || "Error"}: ${err.message}`;
+                    app.toast("Lỗi ghép trận: " + (err.code || err.message), "error");
+                }
+            },
+
+            attachRoomListener(code, isHost) {
+                if (this.unsubscribe) {
+                    this.unsubscribe();
+                    this.unsubscribe = null;
+                }
+                this.roomId = code;
+                this.isHost = isHost;
+
+                this.unsubscribe = onSnapshot(doc(db, "rooms", code), (snap) => {
+                    if (!snap.exists()) {
+                        app.toast("Phòng đã đóng.", "info");
+                        this.roomId = null;
+                        app.showScreen('screen-lobby');
+                        return;
+                    }
+                    const data = snap.data();
+                    this.roomData = data;
+                    this.renderWaitingRoom(data);
+
+                    if (data.status === "playing") {
+                        battle.syncFromRoom(data);
+                    } else if (data.status === "finished") {
+                        battle.finishFromRoom(data);
+                    }
+                });
+            },
+
+            renderWaitingRoom(data) {
+                document.getElementById('display-room-code').textContent = data.code;
+                document.getElementById('room-role-badge').textContent = this.isHost
+                    ? "👑 BẠN LÀ CHỦ PHÒNG"
+                    : "⚔️ BẠN LÀ ĐỐI THỦ";
+
+                const durInput = document.getElementById('room-duration-input');
+                const qInput = document.getElementById('room-qcount-input');
+                const uploadLabel = document.getElementById('room-excel-upload-label');
+                const startBtn = document.getElementById('btn-start-match');
+
+                if (durInput && document.activeElement !== durInput) {
+                    durInput.value = String(data.duration || 15);
+                }
+                if (qInput && document.activeElement !== qInput) {
+                    qInput.value = String(data.qCount || 10);
+                }
+
+                const canEdit = this.isHost;
+                if (durInput) durInput.disabled = !canEdit;
+                if (qInput) qInput.disabled = !canEdit;
+                document.querySelectorAll('.room-dur-preset').forEach(btn => btn.disabled = !canEdit);
+                if (uploadLabel) uploadLabel.classList.toggle('hidden', !canEdit);
+
+                document.getElementById('room-bank-summary').textContent =
+                    `📊 Bộ đề phòng: ${data.questions?.length || 0} câu • ${data.duration || 15}s/câu`;
+
+                if (data.p1) {
+                    document.getElementById('p1-avatar').textContent = data.p1.avatar || "🥷";
+                    document.getElementById('p1-name').textContent = data.p1.name || "Đội 1";
+                    document.getElementById('p1-status').textContent = "Sẵn sàng";
+                }
+
+                if (data.p2) {
+                    document.getElementById('p2-avatar').textContent = data.p2.avatar || "⚔️";
+                    document.getElementById('p2-avatar').classList.remove('animate-pulse');
+                    document.getElementById('p2-name').textContent = data.p2.name || "Đội 2";
+                    document.getElementById('p2-name').classList.remove('text-stone-400');
+                    document.getElementById('p2-status').textContent = "Đã vào phòng";
+                    document.getElementById('p2-status').className = "text-xs text-emerald-400 font-semibold";
+                } else {
+                    document.getElementById('p2-avatar').textContent = "⏳";
+                    document.getElementById('p2-avatar').classList.add('animate-pulse');
+                    document.getElementById('p2-name').textContent = "Đang chờ đối thủ...";
+                    document.getElementById('p2-name').classList.add('text-stone-400');
+                    document.getElementById('p2-status').textContent = "Chưa vào phòng";
+                    document.getElementById('p2-status').className = "text-xs text-amber-400";
+                }
+
+                if (startBtn) {
+                    startBtn.disabled = !(this.isHost && data.p2);
+                    startBtn.textContent = this.isHost
+                        ? (data.p2 ? "⚔️ BẮT ĐẦU TRẬN ĐẤU" : "⏳ ĐỢI ĐỐI THỦ VÀO PHÒNG...")
+                        : "⏳ ĐỢI CHỦ PHÒNG BẮT ĐẦU...";
+                }
+            },
+
+            setRoomDuration(sec) {
+                if (!this.isHost || !this.roomId) return;
+                document.getElementById('room-duration-input').value = String(sec);
+                this.updateRoomSettings();
+            },
+
+            onRoomDurationChange() {
+                if (!this.isHost || !this.roomId) return;
+                const el = document.getElementById('room-duration-input');
+                app.normalizeDurationInput(el);
+                this.updateRoomSettings();
+            },
+
+            async updateRoomSettings() {
+                if (!this.isHost || !this.roomId) return;
+                const dur = app.normalizeDurationInput(document.getElementById('room-duration-input'));
+                const bank = excelManager.getActiveBank();
+                const qCount = Math.max(1, Math.min(bank.length, parseInt(document.getElementById('room-qcount-input')?.value || "10", 10) || 10));
+                const questions = [...bank].sort(() => Math.random() - 0.5).slice(0, qCount);
+
+                await updateDoc(doc(db, "rooms", this.roomId), {
+                    duration: dur,
+                    qCount,
+                    questions
+                }).catch(() => {});
+            },
+
+            async syncBankToRoom() {
+                await this.updateRoomSettings();
+            },
+
+            async startMatch() {
+                if (!this.isHost || !this.roomId || !this.roomData?.p2) return;
+                await updateDoc(doc(db, "rooms", this.roomId), {
+                    status: "playing",
+                    currentQIndex: 0,
+                    wrongTeams: [],
+                    questionResolved: false,
+                    lastWinnerTeam: null,
+                    "p1.score": 0,
+                    "p2.score": 0
+                });
+            },
+
+            async leaveRoom(silent = false) {
+                if (this.unsubscribe) {
+                    this.unsubscribe();
+                    this.unsubscribe = null;
+                }
+                const code = this.roomId;
+                const wasHost = this.isHost;
+                this.roomId = null;
+                this.isHost = false;
+                this.roomData = null;
+
+                if (code && auth.currentUser) {
+                    try {
+                        if (wasHost) {
+                            await deleteDoc(doc(db, "rooms", code));
+                        } else {
+                            await updateDoc(doc(db, "rooms", code), { p2: null });
+                        }
+                    } catch (_) {}
+                }
+                if (!silent) {
+                    app.showScreen('screen-lobby');
+                }
+            }
+        };
+        window.multiplayer = multiplayer;
+
+        // Bộ máy điều khiển trận đấu (Cả 2 đội cùng quyền chọn - Nhanh tay đúng trước được +1 điểm)
+        const battle = {
+            config: null,
+            currentQIndex: 0,
+            wrongTeams: [], // Mảng chứa team số (1 hoặc 2) đã chọn sai ở câu hiện tại
+            questionResolved: false,
+            timeLeft: 15,
+            timerId: null,
+            aiTimeoutId: null,
+            locked: false,
+            lastSyncedQIndex: -1,
+            lastSyncedWrongKey: "",
+            lastSyncedResolved: false,
+
+            getMyTeamNumber() {
+                if (!this.config) return 1;
+                if (this.config.mode === 'ai') return 1;
+                const myUid = auth.currentUser?.uid || app.uid;
+                if (this.config.p1?.uid === myUid) return 1;
+                if (this.config.p2?.uid === myUid) return 2;
+                return 1;
+            },
+
+            start(cfg) {
+                this.stopTimers();
+                this.config = cfg;
+                this.currentQIndex = 0;
+                this.wrongTeams = [];
+                this.questionResolved = false;
+                this.locked = false;
+
+                app.showScreen('screen-battle');
+                this.renderQuestion();
+            },
+
+            syncFromRoom(data) {
+                const isFirstEnter = document.getElementById('screen-battle').classList.contains('hidden');
+                this.config = {
+                    mode: 'online',
+                    duration: data.duration || 15,
+                    questions: data.questions || [],
+                    p1: data.p1,
+                    p2: data.p2
+                };
+
+                const incomingWrong = Array.isArray(data.wrongTeams) ? data.wrongTeams : [];
+                const wrongKey = incomingWrong.slice().sort().join(",");
+                const resolved = Boolean(data.questionResolved);
+
+                const qChanged = isFirstEnter || data.currentQIndex !== this.lastSyncedQIndex;
+                const stateChanged = wrongKey !== this.lastSyncedWrongKey || resolved !== this.lastSyncedResolved;
+
+                this.currentQIndex = data.currentQIndex || 0;
+                this.wrongTeams = incomingWrong;
+                this.questionResolved = resolved;
+
+                if (qChanged) {
+                    this.lastSyncedQIndex = this.currentQIndex;
+                    this.lastSyncedWrongKey = wrongKey;
+                    this.lastSyncedResolved = resolved;
+                    this.locked = resolved;
+                    app.showScreen('screen-battle');
+                    this.renderQuestion();
+                } else {
+                    this.renderHUD();
+                    if (stateChanged) {
+                        this.lastSyncedWrongKey = wrongKey;
+                        this.lastSyncedResolved = resolved;
+                        this.applyLiveStateToUI(data);
+                    }
+                }
+            },
+
+            applyLiveStateToUI(data) {
+                const q = this.config.questions[this.currentQIndex];
+                if (!q) return;
+
+                if (data.questionResolved) {
+                    this.locked = true;
+                    clearInterval(this.timerId);
+                    clearTimeout(this.aiTimeoutId);
+                    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+                    const correctBtn = document.querySelector(`.opt-btn[data-opt-idx="${q.answer}"]`);
+                    if (correctBtn) {
+                        correctBtn.classList.remove('border-stone-700');
+                        correctBtn.classList.add('border-emerald-400', 'bg-emerald-950/60');
+                    }
+
+                    if (data.lastWinnerTeam) {
+                        soundEngine.correct();
+                        this.revealExplanation(`✅ Đội ${data.lastWinnerTeam} nhanh tay chọn ĐÚNG (+1 điểm)!`, q.explanation);
+                    } else {
+                        soundEngine.wrong();
+                        this.revealExplanation(`❌ Cả 2 đội đều trả lời sai!`, q.explanation);
+                    }
+                } else {
+                    const myTeam = this.getMyTeamNumber();
+                    const iAmBlocked = this.wrongTeams.includes(myTeam);
+                    this.locked = iAmBlocked;
+                    document.querySelectorAll('.opt-btn').forEach(b => {
+                        b.disabled = iAmBlocked;
+                    });
+                }
+            },
+
+            finishFromRoom(data) {
+                this.stopTimers();
+                this.config = {
+                    mode: 'online',
+                    duration: data.duration || 15,
+                    questions: data.questions || [],
+                    p1: data.p1,
+                    p2: data.p2
+                };
+                this.showResultScreen();
+            },
+
+            renderHUD() {
+                if (!this.config) return;
+                const { p1, p2, questions } = this.config;
+
+                document.getElementById('hud-p1-avatar').textContent = p1.avatar || "🥷";
+                document.getElementById('hud-p1-name').textContent = p1.name || "Đội 1";
+                document.getElementById('hud-p1-score').textContent = String(p1.score || 0);
+
+                document.getElementById('hud-p2-avatar').textContent = p2.avatar || "🤖";
+                document.getElementById('hud-p2-name').textContent = p2.name || "Đội 2";
+                document.getElementById('hud-p2-score').textContent = String(p2.score || 0);
+
+                document.getElementById('battle-q-progress').textContent =
+                    `Câu ${Math.min(this.currentQIndex + 1, questions.length)} / ${questions.length}`;
+
+                const t1Wrong = this.wrongTeams.includes(1);
+                const t2Wrong = this.wrongTeams.includes(2);
+
+                const hud1 = document.getElementById('hud-p1');
+                const hud2 = document.getElementById('hud-p2');
+                hud1.className = t1Wrong
+                    ? "flex items-center gap-2.5 p-2 rounded-xl border-2 border-crimson-700/60 bg-crimson-950/30 opacity-70 transition"
+                    : "flex items-center gap-2.5 p-2 rounded-xl border-2 border-gold-400/80 bg-gold-500/10 transition";
+
+                hud2.className = t2Wrong
+                    ? "flex items-center justify-end gap-2.5 p-2 rounded-xl border-2 border-crimson-700/60 bg-crimson-950/30 opacity-70 transition"
+                    : "flex items-center justify-end gap-2.5 p-2 rounded-xl border-2 border-crimson-500/80 bg-crimson-500/10 transition";
+
+                const turnBadge = document.getElementById('battle-turn-badge');
+                if (this.questionResolved) {
+                    turnBadge.textContent = "Đã có kết quả câu này";
+                } else if (this.wrongTeams.length === 1) {
+                    const remTeam = this.wrongTeams.includes(1) ? 2 : 1;
+                    turnBadge.textContent = `⚡ Chỉ còn Đội ${remTeam} được chọn!`;
+                } else {
+                    turnBadge.textContent = "⚡ Cả 2 Đội Cùng Chọn";
+                }
+
+                const stealBanner = document.getElementById('q-steal-banner');
+                stealBanner.classList.toggle('hidden', this.wrongTeams.length !== 1 || this.questionResolved);
+
+                const canAnswer = this.canCurrentUserAnswer();
+                const hint = document.getElementById('q-action-hint');
+                if (this.questionResolved) {
+                    hint.textContent = "Đang chuyển câu tiếp theo...";
+                } else if (canAnswer) {
+                    hint.textContent = "Cả 2 đội cùng đua — Chọn đáp án đúng nhanh nhất!";
+                } else {
+                    hint.textContent = "Bạn đã chọn sai ở câu này — Chờ đội bạn hoặc hết giờ...";
+                }
+            },
+
+            canCurrentUserAnswer() {
+                if (!this.config || this.questionResolved || this.locked) return false;
+                const myTeam = this.getMyTeamNumber();
+                return !this.wrongTeams.includes(myTeam);
+            },
+
+            renderQuestion() {
+                const q = this.config.questions[this.currentQIndex];
+                if (!q) {
+                    this.endMatch();
+                    return;
+                }
+
+                this.renderHUD();
+                document.getElementById('q-mondai-badge').textContent = q.mondai || "JLPT N1";
+                document.getElementById('q-prompt').innerHTML = q.prompt;
+                document.getElementById('q-explanation-box').classList.add('hidden');
+
+                const labels = ["A", "B", "C", "D"];
+                const grid = document.getElementById('options-grid');
+                const disabled = !this.canCurrentUserAnswer();
+
+                grid.innerHTML = q.options.map((opt, idx) => `
+                    <button type="button" data-opt-idx="${idx}" ${disabled ? "disabled" : ""}
+                        onclick="battle.submitAnswer(${idx})"
+                        class="opt-btn p-3.5 sm:p-4 rounded-2xl bg-stone-950 hover:bg-stone-800 disabled:opacity-60 disabled:cursor-not-allowed border border-stone-700 hover:border-gold-400 text-left flex items-center gap-3 transition active:scale-[0.99]">
+                        <span class="w-7 h-7 rounded-lg bg-stone-900 border border-stone-700 flex items-center justify-center text-xs font-black text-gold-400 shrink-0">${labels[idx]}</span>
+                        <span class="font-jp text-sm sm:text-base font-bold text-white">${opt}</span>
+                    </button>
+                `).join("");
+
+                this.startTimer();
+                this.scheduleAiIfNeeded();
+            },
+
+            startTimer() {
+                clearInterval(this.timerId);
+                this.timeLeft = Number(this.config.duration || 15);
+                const total = this.timeLeft;
+                this.updateTimerUI(total);
+
+                this.timerId = setInterval(() => {
+                    this.timeLeft--;
+                    this.updateTimerUI(total);
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerId);
+                        this.handleTimeout();
+                    }
+                }, 1000);
+            },
+
+            updateTimerUI(total) {
+                const el = document.getElementById('battle-timer');
+                const bar = document.getElementById('battle-timer-bar');
+                if (el) {
+                    el.textContent = `${Math.max(0, this.timeLeft)}s`;
+                    el.className = this.timeLeft <= 4
+                        ? "font-mono text-2xl sm:text-3xl font-black text-crimson-400 animate-pulse"
+                        : "font-mono text-2xl sm:text-3xl font-black text-emerald-400";
+                }
+                if (bar) {
+                    const pct = Math.max(0, Math.min(100, (this.timeLeft / Math.max(1, total)) * 100));
+                    bar.style.width = `${pct}%`;
+                }
+            },
+
+            scheduleAiIfNeeded() {
+                clearTimeout(this.aiTimeoutId);
+                if (this.config.mode !== 'ai' || this.questionResolved || this.wrongTeams.includes(2)) return;
+
+                const rates = { genin: 0.55, jonin: 0.75, kage: 0.92 };
+                const acc = rates[this.config.aiDifficulty] || 0.75;
+                // AI phản xạ song song cùng người chơi
+                const minDelay = this.config.aiDifficulty === 'kage' ? 900 : 1600;
+                const maxDelay = Math.max(minDelay + 500, Math.min((this.config.duration || 15) * 650, 5500));
+                const delay = minDelay + Math.random() * (maxDelay - minDelay);
+
+                this.aiTimeoutId = setTimeout(() => {
+                    if (this.questionResolved || this.wrongTeams.includes(2)) return;
+                    const q = this.config.questions[this.currentQIndex];
+                    const willBeRight = Math.random() < acc;
+                    let chosen = q.answer;
+                    if (!willBeRight) {
+                        const wrongOpts = [0, 1, 2, 3].filter(i => i !== q.answer);
+                        chosen = wrongOpts[Math.floor(Math.random() * wrongOpts.length)];
+                    }
+                    this.submitAnswer(chosen, 2);
+                }, delay);
+            },
+
+            async submitAnswer(idx, actingTeam = null) {
+                if (this.questionResolved) return;
+                const team = actingTeam || this.getMyTeamNumber();
+                if (!actingTeam && !this.canCurrentUserAnswer()) return;
+                if (this.wrongTeams.includes(team)) return;
+
+                const q = this.config.questions[this.currentQIndex];
+                const isCorrect = idx === q.answer;
+                const chosenBtn = document.querySelector(`.opt-btn[data-opt-idx="${idx}"]`);
+
+                if (isCorrect) {
+                    this.questionResolved = true;
+                    this.locked = true;
+                    clearInterval(this.timerId);
+                    clearTimeout(this.aiTimeoutId);
+                    soundEngine.correct();
+
+                    if (team === 1) this.config.p1.score = (this.config.p1.score || 0) + 1;
+                    else this.config.p2.score = (this.config.p2.score || 0) + 1;
+
+                    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+                    if (chosenBtn) {
+                        chosenBtn.classList.remove('border-stone-700');
+                        chosenBtn.classList.add('border-emerald-400', 'bg-emerald-950/60');
+                    }
+
+                    this.renderHUD();
+                    this.revealExplanation(`✅ Đội ${team} nhanh tay chọn ĐÚNG (+1 điểm)!`, q.explanation);
+
+                    if (this.config.mode === 'online' && multiplayer.roomId) {
+                        await updateDoc(doc(db, "rooms", multiplayer.roomId), {
+                            questionResolved: true,
+                            lastWinnerTeam: team,
+                            "p1.score": this.config.p1.score,
+                            "p2.score": this.config.p2.score
+                        }).catch(() => {});
+                    }
+
+                    if (this.config.mode === 'ai' || multiplayer.isHost) {
+                        setTimeout(() => this.advanceToNextQuestion(), 1500);
+                    }
+                } else {
+                    soundEngine.wrong();
+                    if (!this.wrongTeams.includes(team)) {
+                        this.wrongTeams.push(team);
+                    }
+
+                    if (chosenBtn) {
+                        chosenBtn.classList.remove('border-stone-700');
+                        chosenBtn.classList.add('border-crimson-500', 'bg-crimson-950/60', 'animate-shake');
+                    }
+
+                    const bothWrong = this.wrongTeams.includes(1) && this.wrongTeams.includes(2);
+                    if (bothWrong) {
+                        this.questionResolved = true;
+                        this.locked = true;
+                        clearInterval(this.timerId);
+                        clearTimeout(this.aiTimeoutId);
+
+                        document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+                        const correctBtn = document.querySelector(`.opt-btn[data-opt-idx="${q.answer}"]`);
+                        if (correctBtn) {
+                            correctBtn.classList.add('border-emerald-400', 'bg-emerald-950/50');
+                        }
+
+                        this.renderHUD();
+                        this.revealExplanation(`❌ Cả 2 đội đều trả lời sai!`, q.explanation);
+
+                        if (this.config.mode === 'online' && multiplayer.roomId) {
+                            await updateDoc(doc(db, "rooms", multiplayer.roomId), {
+                                wrongTeams: this.wrongTeams,
+                                questionResolved: true,
+                                lastWinnerTeam: null
+                            }).catch(() => {});
+                        }
+
+                        if (this.config.mode === 'ai' || multiplayer.isHost) {
+                            setTimeout(() => this.advanceToNextQuestion(), 1700);
+                        }
+                    } else {
+                        const otherTeam = team === 1 ? 2 : 1;
+                        app.toast(`Đội ${team} chọn sai! Đội ${otherTeam} vẫn có cơ hội ghi điểm!`, "info");
+
+                        if (team === this.getMyTeamNumber()) {
+                            this.locked = true;
+                            document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+                        }
+                        this.renderHUD();
+
+                        if (this.config.mode === 'online' && multiplayer.roomId) {
+                            await updateDoc(doc(db, "rooms", multiplayer.roomId), {
+                                wrongTeams: this.wrongTeams
+                            }).catch(() => {});
+                        }
+                    }
+                }
+            },
+
+            async handleTimeout() {
+                if (this.questionResolved) return;
+                this.questionResolved = true;
+                this.locked = true;
+                clearTimeout(this.aiTimeoutId);
+                soundEngine.wrong();
+
+                const q = this.config.questions[this.currentQIndex];
+                document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+                const correctBtn = document.querySelector(`.opt-btn[data-opt-idx="${q.answer}"]`);
+                if (correctBtn) {
+                    correctBtn.classList.add('border-emerald-400', 'bg-emerald-950/50');
+                }
+
+                this.renderHUD();
+                this.revealExplanation(`⏱️ Hết giờ! Chuyển sang câu tiếp theo.`, q.explanation);
+
+                if (this.config.mode === 'online' && multiplayer.roomId && multiplayer.isHost) {
+                    await updateDoc(doc(db, "rooms", multiplayer.roomId), {
+                        questionResolved: true,
+                        lastWinnerTeam: null
+                    }).catch(() => {});
+                }
+
+                if (this.config.mode === 'ai' || multiplayer.isHost) {
+                    setTimeout(() => this.advanceToNextQuestion(), 1500);
+                }
+            },
+
+            revealExplanation(title, text) {
+                const box = document.getElementById('q-explanation-box');
+                document.getElementById('q-explanation-title').textContent = title;
+                document.getElementById('q-explanation-text').textContent = text;
+                box.classList.remove('hidden');
+            },
+
+            async advanceToNextQuestion() {
+                const nextIdx = this.currentQIndex + 1;
+                if (this.config.mode === 'online' && multiplayer.roomId) {
+                    if (!multiplayer.isHost) return;
+                    if (nextIdx >= this.config.questions.length) {
+                        await updateDoc(doc(db, "rooms", multiplayer.roomId), {
+                            status: "finished",
+                            "p1.score": this.config.p1.score,
+                            "p2.score": this.config.p2.score
+                        }).catch(() => {});
+                    } else {
+                        await updateDoc(doc(db, "rooms", multiplayer.roomId), {
+                            currentQIndex: nextIdx,
+                            wrongTeams: [],
+                            questionResolved: false,
+                            lastWinnerTeam: null,
+                            "p1.score": this.config.p1.score,
+                            "p2.score": this.config.p2.score
+                        }).catch(() => {});
+                    }
+                    return;
+                }
+
+                if (nextIdx >= this.config.questions.length) {
+                    this.endMatch();
+                } else {
+                    this.currentQIndex = nextIdx;
+                    this.wrongTeams = [];
+                    this.questionResolved = false;
+                    this.locked = false;
+                    this.renderQuestion();
+                }
+            },
+
+            endMatch() {
+                this.stopTimers();
+                this.showResultScreen();
+            },
+
+            showResultScreen() {
+                if (!this.config) return;
+                const { p1, p2, mode } = this.config;
+                const s1 = Number(p1.score || 0);
+                const s2 = Number(p2.score || 0);
+
+                const myUid = auth.currentUser?.uid || app.uid;
+                const myScore = (mode === 'ai' || p1.uid === myUid) ? s1 : s2;
+                const oppScore = (mode === 'ai' || p1.uid === myUid) ? s2 : s1;
+
+                let headline = "Hòa Nhau!";
+                let trophy = "🤝";
+                if (myScore > oppScore) {
+                    headline = "Chiến Thắng Rực Rỡ!";
+                    trophy = "🏆";
+                    soundEngine.win();
+                    app.profile.wins = Number(app.profile.wins || 0) + 1;
+                } else if (myScore < oppScore) {
+                    headline = "Thất Bại — Luyện Thêm Nhé!";
+                    trophy = "⚔️";
+                }
+
+                app.profile.bestScore = Math.max(Number(app.profile.bestScore || 0), myScore);
+                app.saveLocalProfile();
+                app.renderProfileUI();
+                app.pushProfileToFirestore().catch(() => {});
+
+                document.getElementById('result-trophy').textContent = trophy;
+                document.getElementById('result-headline').textContent = headline;
+                document.getElementById('res-p1-name').textContent = p1.name || "Đội 1";
+                document.getElementById('res-p1-score').textContent = String(s1);
+                document.getElementById('res-p2-name').textContent = p2.name || "Đội 2";
+                document.getElementById('res-p2-score').textContent = String(s2);
+
+                app.showScreen('screen-result');
+            },
+
+            quitBattle() {
+                this.stopTimers();
+                if (this.config?.mode === 'online') {
+                    multiplayer.leaveRoom();
+                } else {
+                    app.showScreen('screen-lobby');
+                }
+            },
+
+            stopTimers() {
+                clearInterval(this.timerId);
+                clearTimeout(this.aiTimeoutId);
+                this.timerId = null;
+                this.aiTimeoutId = null;
+            }
+        };
+        window.battle = battle;
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
